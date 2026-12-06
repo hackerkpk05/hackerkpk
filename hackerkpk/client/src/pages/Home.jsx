@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import CourseCard from '../components/CourseCard';
 import { Rain } from '../components/Shell';
+import { IconCap, IconShield, IconBolt, IconTerminal, IconUsers, IconWallet } from '../components/Icons';
 
 const LINES = ['> become --hacker kpk', '> nmap -sV your-future', '> learning: affordable. accessible. real.', '> status: ready to hack legally_'];
 
@@ -20,13 +21,15 @@ function Typing() {
 }
 
 const FEATURES = [
-  ['🎓', 'Real learning path', 'Training first. Then projects. Then an internship for real experience.'],
-  ['🏅', 'Verified certificates', 'Every certificate has a code anyone can check on our Verify page.'],
-  ['⚡', 'Rank up like a hacker', 'Earn XP for every lesson and climb from Script Kiddie to Elite Hacker.'],
-  ['💻', 'Hacker Terminal', 'Warm up in a safe browser terminal with a mini flag challenge.'],
-  ['🤝', 'Mentors you can see', 'Hackers who gave permission are featured on the Hackers page.'],
-  ['💳', 'Pay your way', 'PayPal today. JazzCash, Easypaisa and cards are coming soon.'],
+  [<IconCap />, 'Real learning path', 'Training first. Then projects. Then an internship for real experience.'],
+  [<IconShield />, 'Verified certificates', 'Every certificate has a code anyone can check on our Verify page.'],
+  [<IconBolt />, 'Rank up like a hacker', 'Earn XP for every lesson and climb from Script Kiddie to Elite Hacker.'],
+  [<IconTerminal />, 'Hacker Terminal', 'Warm up in a safe browser terminal with a mini flag challenge.'],
+  [<IconUsers />, 'Mentors you can see', 'Hackers who gave permission are featured on the Hackers page.'],
+  [<IconWallet />, 'Pay your way', 'PayPal, JazzCash, Easypaisa and bank transfer. Pick what is easy for you.'],
 ];
+
+const TOOLS = ['KALI LINUX', 'NMAP', 'BURP SUITE', 'WIRESHARK', 'METASPLOIT', 'OSINT', 'OWASP TOP 10', 'CTF', 'BUG BOUNTY', 'LINUX', 'PYTHON', 'RED TEAM'];
 
 export default function Home() {
   const [courses, setCourses] = useState([]);
@@ -47,6 +50,10 @@ export default function Home() {
           <Typing />
         </div>
       </section>
+
+      <div className="marquee" aria-hidden="true"><div className="marquee-track">
+        {[...TOOLS, ...TOOLS].map((t, i) => <span key={i}>{t}</span>)}
+      </div></div>
 
       <section className="block">
         <div className="container">
@@ -72,7 +79,7 @@ export default function Home() {
         <div className="container">
           <h1 className="title">Built to never feel boring</h1>
           <p className="sub">A platform that feels like the hacker world.</p>
-          <div className="grid">{FEATURES.map(([i, t, d]) => <div key={t} className="card tilt"><div style={{ fontSize: '1.6rem' }}>{i}</div><h3 style={{ marginTop: 8 }}>{t}</h3><p>{d}</p></div>)}</div>
+          <div className="grid">{FEATURES.map(([i, t, d]) => <div key={t} className="card tilt"><div className="icon-wrap">{i}</div><h3 style={{ marginTop: 8 }}>{t}</h3><p>{d}</p></div>)}</div>
         </div>
       </section>
     </>

@@ -24,6 +24,8 @@ const courseSchema = new Schema(
     slug: { type: String, required: true, unique: true },
     title: { type: String, required: true },
     shortName: String, // e.g. "Core Hacker"
+    rankTitle: String, // shown on certificates, e.g. "Associate Hacker"
+    trackTag: String, // small badge, e.g. "Core Hacker Track"
     tagline: String,
     description: String,
     level: { type: String, enum: ['Beginner', 'Intermediate', 'Advanced'] },
@@ -101,9 +103,26 @@ const messageSchema = new Schema(
   { timestamps: true }
 );
 
+// Manual JazzCash / Easypaisa / bank payments: the student sends money, submits the transaction id, an admin verifies it.
+const paymentRequestSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    course: { type: Schema.Types.ObjectId, ref: 'Course', required: true },
+    method: { type: String, enum: ['jazzcash', 'easypaisa', 'bank'], required: true },
+    txnId: { type: String, required: true, maxlength: 60 },
+    senderNumber: { type: String, maxlength: 30 },
+    amountPKR: Number,
+    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+  },
+  { timestamps: true }
+);
+paymentRequestSchema.index({ status: 1, createdAt: -1 });
+paymentRequestSchema.index({ method: 1, txnId: 1 }, { unique: true }); // one transaction id can only be used once
+
 export const User = model('User', userSchema);
 export const Course = model('Course', courseSchema);
 export const Hacker = model('Hacker', hackerSchema);
 export const Enrollment = model('Enrollment', enrollmentSchema);
 export const Certificate = model('Certificate', certificateSchema);
 export const Message = model('Message', messageSchema);
+export const PaymentRequest = model('PaymentRequest', paymentRequestSchema);

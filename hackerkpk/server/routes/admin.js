@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { Course, Hacker, Enrollment, Certificate, User, Message, ALLOWED_PRICES } from '../models/index.js';
+import { Course, Hacker, Enrollment, Certificate, User, Message, PaymentRequest, ALLOWED_PRICES } from '../models/index.js';
 import { requireAuth, requireAdmin, validId, pick } from '../middleware/auth.js';
 import { issueCertificate } from './learn.js';
 
@@ -36,7 +36,7 @@ r.get('/stats', async (_req, res) => {
 
 // ---------- Trainings (courses) ----------
 r.get('/courses', async (_req, res) => res.json(await Course.find().sort({ order: 1, pricePKR: 1 })));
-const COURSE_FIELDS = ['title', 'shortName', 'tagline', 'description', 'level', 'pricePKR', 'durationWeeks', 'schedule', 'hasProjects', 'hasInternship', 'modules', 'resources', 'projects', 'internshipTrack', 'published', 'order'];
+const COURSE_FIELDS = ['title', 'shortName', 'rankTitle', 'trackTag', 'tagline', 'description', 'level', 'pricePKR', 'durationWeeks', 'schedule', 'hasProjects', 'hasInternship', 'modules', 'resources', 'projects', 'internshipTrack', 'published', 'order'];
 r.post('/courses', async (req, res) => {
   if (!priceOk(req.body.pricePKR)) return res.status(400).json(priceErr);
   res.status(201).json(await Course.create(pick(req.body, ['slug', ...COURSE_FIELDS])));
@@ -149,6 +149,22 @@ r.post('/students/:id/unenroll', validId('id', 'courseId'), async (req, res) => 
 r.get('/payments', async (_req, res) => {
   const list = await Enrollment.find({ status: 'active', paidAt: { $exists: true } }).sort({ paidAt: -1 }).limit(100).populate('user', 'name email').populate('course', 'title pricePKR');
   res.json(list.filter((e) => e.user && e.course));
+});
+r.get('/payment-requests', async (_req, res) => {
+  const list = await PaymentRequest.find().sort({ status: 1, createdAt: -1 }).limit(100).populate('user', 'name email').populate('course', 'title');
+  res.json(list.filter((x) => x.user && x.course));
+});
+r.post('/payment-requests/:id/approve', validId('id'), async (req, res) => {
+  const pr = await PaymentRequest.findById(req.params.id);
+  if (!pr) return res.status(404).json({ error: 'Not found' });
+  await Enrollment.findOneAndUpdate({ user: pr.user, course: pr.course },
+    { status: 'active', provider: 'manual', paidAmount: pr.amountPKR, paidCurrency: 'PKR', paidAt: new Date() }, { upsert: true, setDefaultsOnInsert: true });
+  pr.status = 'approved'; await pr.save();
+  res.json({ ok: true });
+});
+r.post('/payment-requests/:id/reject', validId('id'), async (req, res) => {
+  await PaymentRequest.updateOne({ _id: req.params.id }, { status: 'rejected' });
+  res.json({ ok: true });
 });
 r.get('/messages', async (_req, res) => res.json(await Message.find().sort({ createdAt: -1 }).limit(100)));
 r.delete('/messages/:id', validId('id'), async (req, res) => { await Message.findByIdAndDelete(req.params.id); res.json({ ok: true }); });

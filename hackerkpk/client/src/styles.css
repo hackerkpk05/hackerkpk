@@ -7,7 +7,7 @@
 :root {
   --bg1: #050505; --bg2: #141414; --bg3: #2a2a2a; --glow: hsl(0 0% 42%);
   --text: #f4f4f5; --muted: #a1a1aa; --line: rgba(255,255,255,.12);
-  --card: rgba(255,255,255,.04); --ok: #4ade80; --bad: #f87171;
+  --card: rgba(255,255,255,.035); --ok: #4ade80; --bad: #f87171;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --mx: 0; --my: 0;
   transition: --bg1 4.5s ease-in-out, --bg2 4.5s ease-in-out, --bg3 4.5s ease-in-out, --glow 4.5s ease-in-out;
@@ -20,7 +20,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 select option { background: #111; }
 
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(135deg, var(--bg1), var(--bg2) 52%, var(--bg3)); }
-.blob { position: absolute; border-radius: 50%; filter: blur(100px); opacity: .2; background: var(--glow); animation: drift 22s ease-in-out infinite alternate; }
+.blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .14; background: var(--glow); animation: drift 22s ease-in-out infinite alternate; }
 .blob.b1 { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; }
 .blob.b2 { width: 38vmax; height: 38vmax; right: -10vmax; top: 30vh; animation-duration: 28s; opacity: .14; }
 .blob.b3 { width: 30vmax; height: 30vmax; left: 25vw; bottom: -16vmax; animation-duration: 34s; opacity: .12; }
@@ -55,7 +55,7 @@ select option { background: #111; }
 .hero > .container { position: relative; z-index: 1; }
 .rain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; mask-image: linear-gradient(#000 40%, transparent); pointer-events: none; }
 .stage { perspective: 900px; display: flex; justify-content: center; margin-bottom: 8px; }
-.hero-logo { width: min(440px, 80vw); height: auto; transform-style: preserve-3d; transform: rotateY(calc(var(--mx) * 14deg)) rotateX(calc(var(--my) * -10deg)); transition: transform .25s ease-out; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 18px 30px rgba(0,0,0,.7)) drop-shadow(0 0 28px var(--glow)); }
+.hero-logo { width: min(440px, 80vw); height: auto; transform-style: preserve-3d; transform: rotateY(calc(var(--mx) * 14deg)) rotateX(calc(var(--my) * -10deg)); transition: transform .25s ease-out; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 18px 30px rgba(0,0,0,.7)) drop-shadow(0 0 20px var(--glow)); }
 @keyframes float { 50% { translate: 0 -12px; } }
 .badge { display: inline-block; font-family: var(--mono); font-size: .78rem; letter-spacing: .18em; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 .hero h1 { font-size: clamp(2.4rem, 7vw, 4.8rem); font-weight: 800; line-height: 1.04; margin: 20px 0; letter-spacing: -.03em; }
@@ -251,3 +251,58 @@ tbody tr:hover { background: rgba(255,255,255,.04); }
 .skeleton i { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.14), rgba(255,255,255,.05)); background-size: 200% 100%; animation: slide2 1.8s linear infinite; }
 @keyframes slide2 { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; translate: 0 0; transition: none; } .page { animation: none; } }
+
+
+/* ===== Round 3: start animation, 3D scroll, icons, marquee, manual payments ===== */
+.preloader { position: fixed; inset: 0; z-index: 999; background: #030303; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; transition: transform .75s cubic-bezier(.7,0,.2,1), opacity .75s; }
+.preloader.leave { transform: translateY(-100%); opacity: .6; }
+.pl-logo { position: relative; width: min(300px, 66vw); overflow: hidden; animation: plIn 1s cubic-bezier(.2,.8,.2,1) both; }
+.pl-logo img { width: 100%; display: block; filter: drop-shadow(0 0 22px rgba(255,255,255,.18)); animation: plGlitch 2.4s steps(1) infinite; }
+.pl-scan { position: absolute; left: 0; right: 0; height: 40%; background: linear-gradient(transparent, rgba(255,255,255,.16), transparent); animation: plScan 1.4s linear infinite; }
+@keyframes plIn { from { opacity: 0; transform: scale(.82) rotateX(40deg); } }
+@keyframes plScan { from { top: -45%; } to { top: 105%; } }
+@keyframes plGlitch { 0%, 92%, 100% { transform: none; } 93% { transform: translateX(-4px); } 95% { transform: translateX(5px) skewX(6deg); } 97% { transform: translateX(-2px); } }
+.pl-bar { width: min(260px, 60vw); height: 3px; background: rgba(255,255,255,.12); border-radius: 9px; overflow: hidden; }
+.pl-bar i { display: block; height: 100%; background: #fff; transform-origin: left; animation: plBar 1.45s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes plBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pl-text { font-family: var(--mono); font-size: .74rem; letter-spacing: .3em; color: var(--muted); }
+.pl-text span { animation: blink 1s steps(2) infinite; }
+
+.scrollbar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 100; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, rgba(255,255,255,.2), #fff); }
+
+/* 3D scroll: things tip up out of the page as they come into view (perspective is set on main) */
+main { perspective: 1400px; }
+.reveal { opacity: 0; translate: 0 44px; rotate: 1 0 0 14deg; scale: .96; }
+.reveal.in { opacity: 1; translate: 0 0; rotate: 1 0 0 0deg; scale: 1;
+  transition: opacity .8s ease var(--d, 0ms), translate .8s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), rotate .9s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), scale .8s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), border-color .25s, box-shadow .25s, background .25s, transform .18s ease-out; }
+.hero-logo { translate: 0 calc(var(--sy, 0) * -.12px); }
+.hero > .container { transform: translateY(calc(var(--sy, 0) * .08px)); opacity: calc(1 - var(--sy, 0) / 900); }
+
+/* icons: strokes redraw on hover */
+.icon-wrap { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; border: 1px solid var(--line); margin-bottom: 8px; transition: transform .35s cubic-bezier(.3,1.6,.5,1), border-color .3s, background .3s; }
+.card:hover .icon-wrap { transform: translateY(-4px) rotate(-6deg) scale(1.08); border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); }
+.ico path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.card:hover .ico path { animation: draw 1s ease both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* marquee of tools */
+.marquee { overflow: hidden; border-block: 1px solid var(--line); background: rgba(0,0,0,.25); padding: 14px 0; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee-track { display: flex; gap: 46px; width: max-content; animation: marquee 38s linear infinite; font-family: var(--mono); font-size: .8rem; letter-spacing: .22em; color: var(--muted); }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track span { transition: color .2s, transform .2s; }
+.marquee-track span:hover { color: #fff; transform: scale(1.12); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* names, badges, chips */
+.pill.tag { border-color: rgba(255,255,255,.3); color: #e4e4e7; }
+.pill.soon { margin-left: auto; font-size: .7rem; }
+.rank-title { font-family: var(--mono); font-size: .82rem; color: #e4e4e7 !important; letter-spacing: .04em; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* manual payments */
+.manual { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .25s; }
+.manual:hover, .manual.open { border-color: rgba(255,255,255,.4); }
+.manual-head { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: none; border: 0; cursor: pointer; }
+.manual-body { padding: 4px 16px 16px; animation: pop .2s ease; }
+.manual-num { font-family: var(--mono); font-size: 1.05rem; padding: 10px 12px; background: rgba(0,0,0,.4); border: 1px dashed var(--line); border-radius: 10px; word-break: break-word; user-select: all; }
+@media (prefers-reduced-motion: reduce) { .preloader { display: none; } .reveal { rotate: none; scale: 1; } .marquee-track { animation: none; } }

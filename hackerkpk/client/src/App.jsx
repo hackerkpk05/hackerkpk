@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { ColorShiftBackground, PointerEffects, Navbar, Footer } from './components/Shell';
+import { ColorShiftBackground, PointerEffects, Navbar, Footer, Preloader } from './components/Shell';
 import { useAuth } from './auth';
 import Home from './pages/Home';
 import Courses from './pages/Courses';
@@ -24,6 +24,7 @@ export default function App() {
   const { pathname } = useLocation();
   return (
     <>
+      <Preloader />
       <ColorShiftBackground />
       <PointerEffects />
       <Navbar />

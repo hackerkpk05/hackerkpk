@@ -9,10 +9,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { connectDB } from './lib/db.js';
 import authRoutes from './routes/auth.js';
-import publicRoutes from './routes/public.js';
+import publicRoutes, { configHandler } from './routes/public.js';
 import learnRoutes from './routes/learn.js';
 import adminRoutes from './routes/admin.js';
 import paymentRoutes, { stripeWebhook } from './routes/payments.js';
+import { ensureTrainings } from './lib/trainings.js';
 
 const app = express();
 app.set('trust proxy', 1); // behind Vercel / a proxy: needed for correct rate limiting
@@ -20,17 +21,30 @@ app.set('trust proxy', 1); // behind Vercel / a proxy: needed for correct rate l
 app.use(helmet({ contentSecurityPolicy: false, crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' } }));
 app.use(cors({ origin: process.env.CLIENT_URL || true }));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
+// Config does not need the database, so the site can always load its settings.
+app.get('/api/public/config', configHandler);
+
+// Health check: shows which settings exist (never their values) and whether MongoDB answers. Open /api/health to debug.
+app.get('/api/health', async (_req, res) => {
+  const has = (k) => !!process.env[k];
+  const out = {
+    ok: true,
+    env: { MONGODB_URI: has('MONGODB_URI'), SUPABASE_URL: has('SUPABASE_URL') || has('NEXT_PUBLIC_SUPABASE_URL'), SUPABASE_KEY: has('SUPABASE_ANON_KEY') || has('SUPABASE_PUBLISHABLE_KEY'), ADMIN_EMAIL: has('ADMIN_EMAIL'), PAYPAL: has('PAYPAL_CLIENT_ID') && has('PAYPAL_CLIENT_SECRET') },
+  };
+  try { await connectDB(); out.mongo = 'connected'; }
+  catch (e) { out.ok = false; out.mongo = 'failed: ' + (e.name || 'error') + (/auth/i.test(e.message) ? ' (wrong username or password)' : /ENOTFOUND|ECONN|timed out|selection/i.test(e.message) ? ' (cannot reach Atlas: allow 0.0.0.0/0 in Atlas Network Access)' : ''); }
+  res.status(out.ok ? 200 : 503).json(out);
+});
 
 // Make sure MongoDB is connected before any API route runs.
 app.use('/api', async (_req, res, next) => {
   try {
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) throw new Error('SUPABASE_URL / SUPABASE_ANON_KEY are not set');
     await connectDB();
+    await ensureTrainings();
     next();
   } catch (e) {
     console.error('Startup error:', e.message);
-    res.status(503).json({ error: 'Service is starting. Please try again in a moment.' });
+    res.status(503).json({ error: 'The database is not reachable yet. Open /api/health to see what is missing.' });
   }
 });
 

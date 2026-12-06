@@ -171,12 +171,25 @@ function Hackers() {
 }
 
 function Payments() {
-  const [list, setList] = useState(null);
-  useEffect(() => { api('/admin/payments').then(setList); }, []);
-  if (!list) return <p className="sub">Loading…</p>;
-  return <div className="card table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Training</th><th>Method</th><th>Amount</th></tr></thead><tbody>
-    {list.map((e) => <tr key={e._id}><td>{fmt(e.paidAt)}</td><td>{e.user.name}<br /><span className="mini">{e.user.email}</span></td><td>{e.course.title}</td><td>{e.provider || '—'}</td><td>{e.paidAmount ? `${e.paidCurrency} ${e.paidAmount}` : e.provider === 'manual' ? 'manual' : '—'}</td></tr>)}
-  </tbody></table>{list.length === 0 && <p className="mini" style={{ padding: 12 }}>No payments yet.</p>}</div>;
+  const [list, setList] = useState(null), [reqs, setReqs] = useState(null);
+  const load = useCallback(() => { api('/admin/payments').then(setList); api('/admin/payment-requests').then(setReqs); }, []);
+  useEffect(() => { load(); }, [load]);
+  const act = async (id, what) => { await api(`/admin/payment-requests/${id}/${what}`, { method: 'POST' }); load(); };
+  if (!list || !reqs) return <p className="sub">Loading…</p>;
+  return (
+    <>
+      <h3 style={{ marginBottom: 10 }}>Manual payment requests (JazzCash / Easypaisa / bank)</h3>
+      <div className="card table-wrap" style={{ marginBottom: 24 }}><table><thead><tr><th>Date</th><th>Student</th><th>Training</th><th>Method</th><th>Txn ID</th><th>Status</th><th /></tr></thead><tbody>
+        {reqs.map((r) => <tr key={r._id}><td>{fmt(r.createdAt)}</td><td>{r.user.name}<br /><span className="mini">{r.user.email}</span></td><td>{r.course.title}<br /><span className="mini">{pkr(r.amountPKR)}</span></td><td>{r.method}</td>
+          <td style={{ fontFamily: 'var(--mono)' }}>{r.txnId}<br /><span className="mini">{r.senderNumber}</span></td><td>{r.status}</td>
+          <td>{r.status === 'pending' && <div className="row"><button className="btn sm" onClick={() => act(r._id, 'approve')}>Approve</button><button className="btn ghost sm" onClick={() => act(r._id, 'reject')}>Reject</button></div>}</td></tr>)}
+      </tbody></table>{reqs.length === 0 && <p className="mini" style={{ padding: 12 }}>No manual payment requests yet. Check the transaction ID in your JazzCash / Easypaisa app before approving.</p>}</div>
+      <h3 style={{ marginBottom: 10 }}>Paid enrollments</h3>
+      <div className="card table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Training</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+        {list.map((e) => <tr key={e._id}><td>{fmt(e.paidAt)}</td><td>{e.user.name}<br /><span className="mini">{e.user.email}</span></td><td>{e.course.title}</td><td>{e.provider || '—'}</td><td>{e.paidAmount ? `${e.paidCurrency} ${e.paidAmount}` : '—'}</td></tr>)}
+      </tbody></table>{list.length === 0 && <p className="mini" style={{ padding: 12 }}>No payments yet.</p>}</div>
+    </>
+  );
 }
 
 function Messages() {

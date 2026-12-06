@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import Stripe from 'stripe';
-import { Course, Enrollment } from '../models/index.js';
+import { Course, Enrollment, PaymentRequest } from '../models/index.js';
 import { requireAuth, validId } from '../middleware/auth.js';
 
 const r = Router();
@@ -104,6 +104,33 @@ r.post('/paypal/capture', requireAuth, async (req, res) => {
     console.error(e.message);
     res.status(500).json({ error: 'Could not confirm the payment. If money was taken, contact us with your PayPal receipt.' });
   }
+});
+
+// ---------- Manual payments: JazzCash / Easypaisa / bank transfer ----------
+// The student sends the exact amount to the number shown on the site, then submits the transaction id here.
+// An admin checks it in the admin portal (Payments tab) and approves, which unlocks the training.
+const MANUAL_ENV = { jazzcash: 'PAY_JAZZCASH_NUMBER', easypaisa: 'PAY_EASYPAISA_NUMBER', bank: 'PAY_BANK_DETAILS' };
+
+r.post('/manual', requireAuth, validId('courseId'), async (req, res) => {
+  const { method, txnId, senderNumber } = req.body || {};
+  if (!MANUAL_ENV[method] || !process.env[MANUAL_ENV[method]]) return res.status(400).json({ error: 'This payment method is not available yet' });
+  const txn = String(txnId || '').trim();
+  if (!/^[A-Za-z0-9._-]{4,60}$/.test(txn)) return res.status(400).json({ error: 'Enter the transaction ID from your payment receipt' });
+  const course = await loadCourseForUser(req, res);
+  if (!course) return;
+  if (await PaymentRequest.exists({ user: req.user._id, course: course._id, status: 'pending' }))
+    return res.status(409).json({ error: 'Your payment for this training is already waiting for review' });
+  try {
+    await PaymentRequest.create({ user: req.user._id, course: course._id, method, txnId: txn, senderNumber: String(senderNumber || '').slice(0, 30), amountPKR: course.pricePKR });
+  } catch (e) {
+    if (e.code === 11000) return res.status(409).json({ error: 'This transaction ID was already submitted' });
+    throw e;
+  }
+  res.status(201).json({ ok: true });
+});
+
+r.get('/manual/mine', requireAuth, async (req, res) => {
+  res.json(await PaymentRequest.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(20).select('course method status createdAt'));
 });
 
 // ---------- Stripe ----------

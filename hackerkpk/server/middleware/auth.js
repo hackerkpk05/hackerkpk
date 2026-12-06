@@ -5,13 +5,15 @@ import { User } from '../models/index.js';
 // The browser sends its Supabase access token; we ask Supabase who it belongs to,
 // then use (or create) the matching user in MongoDB, which holds roles and learning data.
 
+const SB_URL = () => process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SB_KEY = () => process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const cache = new Map(); // token -> { u, exp }  (kept for 60 seconds to avoid calling Supabase on every request)
 
 async function supabaseUser(token) {
   const hit = cache.get(token);
   if (hit && hit.exp > Date.now()) return hit.u;
-  const r = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+  const r = await fetch(`${SB_URL()}/auth/v1/user`, {
+    headers: { apikey: SB_KEY(), Authorization: `Bearer ${token}` },
   });
   if (!r.ok) return null;
   const u = await r.json();

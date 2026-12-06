@@ -6,16 +6,23 @@ const r = Router();
 const PKR_PER_USD = () => Number(process.env.PKR_PER_USD) || 280;
 
 // Everything here is safe to show in the browser (no secrets).
-r.get('/config', (_req, res) => {
+export const configHandler = (_req, res) => {
   res.json({
-    supabaseUrl: process.env.SUPABASE_URL || null,
-    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || null, // publishable key, safe for browsers
+    supabaseUrl: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || null,
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || null, // publishable key, safe for browsers
+    // Manual payments (shown only when the number is set in the environment)
+    manual: {
+      jazzcash: process.env.PAY_JAZZCASH_NUMBER ? { number: process.env.PAY_JAZZCASH_NUMBER, name: process.env.PAY_JAZZCASH_NAME || '' } : null,
+      easypaisa: process.env.PAY_EASYPAISA_NUMBER ? { number: process.env.PAY_EASYPAISA_NUMBER, name: process.env.PAY_EASYPAISA_NAME || '' } : null,
+      bank: process.env.PAY_BANK_DETAILS || null,
+    },
     paypal: { enabled: !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET), clientId: process.env.PAYPAL_CLIENT_ID || null },
     stripe: !!process.env.STRIPE_SECRET_KEY,
     pkrPerUsd: PKR_PER_USD(),
     contactEmail: process.env.CONTACT_EMAIL || null,
   });
-});
+};
+r.get('/config', configHandler);
 
 // resources (video / drive links) are never public: only enrolled students get them.
 r.get('/courses', async (_req, res) => {
@@ -37,9 +44,9 @@ r.get('/hackers', async (_req, res) => {
 
 r.get('/verify/:code', async (req, res) => {
   const code = String(req.params.code).trim().toUpperCase().slice(0, 30);
-  const cert = await Certificate.findOne({ code }).populate('user', 'name').populate('course', 'title');
+  const cert = await Certificate.findOne({ code }).populate('user', 'name').populate('course', 'title rankTitle');
   if (!cert || cert.revoked || !cert.user || !cert.course) return res.json({ valid: false });
-  res.json({ valid: true, code: cert.code, holder: cert.user.name, course: cert.course.title, type: cert.type, issuedAt: cert.issuedAt });
+  res.json({ valid: true, code: cert.code, holder: cert.user.name, course: cert.course.title + (cert.course.rankTitle ? ` (${cert.course.rankTitle})` : ''), type: cert.type, issuedAt: cert.issuedAt });
 });
 
 r.post('/contact', rateLimit({ windowMs: 60 * 60 * 1000, max: 5 }), async (req, res) => {
