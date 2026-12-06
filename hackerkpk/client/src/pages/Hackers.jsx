@@ -10,7 +10,7 @@ export default function Hackers() {
         <h1 className="title">Hackers Behind Hacker KPK</h1>
         <p className="sub">Professionals who allowed us to feature their name. We help give them more visibility; no money is involved.</p>
         {list.length === 0 ? (
-          <div className="grid">{[1, 2, 3].map((n) => <div key={n} className="skeleton"><i /><b>Profile under work</b><span>Coming soon</span></div>)}</div>
+          <div className="under-work"><b>Want to be featured?</b>Hackers who give permission are shown here with their name and profile. Message us on the Contact page to join.</div>
         ) : (
           <div className="grid">
             {list.map((h) => (

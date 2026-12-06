@@ -25,15 +25,17 @@ function Course({ en, reload }) {
       {lessons.length > 0 && <div className="progress"><i style={{ width: pct + '%' }} /></div>}
       {err && <p className="err">{err}</p>}
 
-      {lessons.length === 0 ? <div className="soon-box">Content coming soon.</div> :
+      {lessons.length === 0 ? <div className="soon-box">Lessons will appear here.</div> :
         c.modules.map((m, i) => (
           <div className="mod" key={i}><h4>{m.title}</h4>
+            {m.summary && <p className="mini" style={{ marginBottom: 6 }}>{m.summary}</p>}
+            {m.topics?.length > 0 && <ul className="checks" style={{ marginBottom: 10 }}>{m.topics.map((t) => <li key={t}>{t}</li>)}</ul>}
             <ul>{m.lessons.map((l) => {
               const isDone = en.completedLessons.includes(l), href = linkFor(l);
               return (
                 <li key={l} className={isDone ? 'done' : ''}>{isDone ? '✔' : '○'} {l}
-                  {href ? <a className="btn ghost sm" href={href} target="_blank" rel="noreferrer">Open</a> : <span className="pill soon">Content coming soon</span>}
-                  {href && !isDone && <button className="btn sm" onClick={() => act('lesson', { lesson: l })}>Mark done</button>}
+                  {href && <a className="btn ghost sm" href={href} target="_blank" rel="noreferrer">Open</a>}
+                  {!isDone && <button className="btn sm" onClick={() => act('lesson', { lesson: l })}>Mark done</button>}
                 </li>);
             })}</ul>
           </div>

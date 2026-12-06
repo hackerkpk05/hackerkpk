@@ -2,20 +2,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, pkr } from '../api';
 
 const PRICES = [9300, 11300, 14300];
-const TABS = ['Overview', 'Trainings', 'Students', 'Projects', 'Hackers', 'Payments', 'Messages'];
+const TABS = ['Overview', 'Trainings', 'Students', 'Projects', 'Hackers', 'Payments', 'Settings', 'Messages'];
 const fmt = (d) => (d ? new Date(d).toLocaleDateString() : '');
 
-// Syllabus text format:   # Module title   then lessons, one per line; "Lesson | https://link" attaches a video / drive link.
-const toText = (c) => c.modules.map((m) => `# ${m.title}\n` + m.lessons.map((l) => { const r = c.resources?.find((x) => x.lesson === l); return r ? `${l} | ${r.url}` : l; }).join('\n')).join('\n\n');
+// Syllabus text format:  "# Module title", optional "> summary", "- key point" lines, then lessons one per line.
+// "Lesson | https://link" attaches a video / Drive link (only enrolled students see links).
+const toText = (c) => c.modules.map((m) => `# ${m.title}\n` + (m.summary ? `> ${m.summary}\n` : '') + (m.topics || []).map((t) => `- ${t}`).join('\n') + ((m.topics || []).length ? '\n' : '') + m.lessons.map((l) => { const r = c.resources?.find((x) => x.lesson === l); return r ? `${l} | ${r.url}` : l; }).join('\n')).join('\n\n');
 function parseSyllabus(text) {
   const modules = [], resources = [];
   let cur = null;
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     if (!line) continue;
-    if (line.startsWith('#')) { cur = { title: line.replace(/^#+\s*/, ''), lessons: [] }; modules.push(cur); continue; }
-    if (!cur) { cur = { title: 'Module 1', lessons: [] }; modules.push(cur); }
-    const [title, url] = line.split('|').map((s) => s.trim());
+    if (line.startsWith('#')) { cur = { title: line.replace(/^#+\s*/, ''), summary: '', topics: [], lessons: [] }; modules.push(cur); continue; }
+    if (!cur) { cur = { title: 'Module 1', summary: '', topics: [], lessons: [] }; modules.push(cur); }
+    if (line.startsWith('>')) { cur.summary = line.replace(/^>\s*/, ''); continue; }
+    if (line.startsWith('- ')) { cur.topics.push(line.slice(2).trim()); continue; }
+    const [title, url] = line.split('|').map((x) => x.trim());
     cur.lessons.push(title);
     if (url) resources.push({ lesson: title, url });
   }
@@ -48,14 +51,14 @@ function Overview() {
 }
 
 function CourseEditor({ c, saved }) {
-  const [f, setF] = useState({ ...c, syllabus: toText(c), projectsText: projToText(c) });
+  const [f, setF] = useState({ ...c, syllabus: toText(c), projectsText: projToText(c), outcomesText: (c.outcomes || []).join('\n'), toolsText: (c.tools || []).join(', '), reqText: (c.requirements || []).join('\n') });
   const [msg, setMsg] = useState('');
   const set = (k, v) => setF({ ...f, [k]: v });
   const save = async () => {
     setMsg('');
     try {
       const { modules, resources } = parseSyllabus(f.syllabus);
-      await api(`/admin/courses/${c._id}`, { method: 'PUT', body: { title: f.title, shortName: f.shortName, tagline: f.tagline, description: f.description, level: f.level, pricePKR: Number(f.pricePKR), schedule: f.schedule, hasProjects: f.hasProjects, hasInternship: f.hasInternship, internshipTrack: f.internshipTrack, published: f.published, modules, resources, projects: parseProjects(f.projectsText) } });
+      await api(`/admin/courses/${c._id}`, { method: 'PUT', body: { title: f.title, shortName: f.shortName, tagline: f.tagline, description: f.description, level: f.level, pricePKR: Number(f.pricePKR), schedule: f.schedule, audience: f.audience, outcomes: f.outcomesText.split('\n').map((x) => x.trim()).filter(Boolean), tools: f.toolsText.split(',').map((x) => x.trim()).filter(Boolean), requirements: f.reqText.split('\n').map((x) => x.trim()).filter(Boolean), rankTitle: f.rankTitle, trackTag: f.trackTag, hasProjects: f.hasProjects, hasInternship: f.hasInternship, internshipTrack: f.internshipTrack, published: f.published, modules, resources, projects: parseProjects(f.projectsText) } });
       setMsg('Saved ✔'); saved();
     } catch (e) { setMsg(e.message); }
   };
@@ -65,14 +68,18 @@ function CourseEditor({ c, saved }) {
         <select value={f.pricePKR} onChange={(e) => set('pricePKR', e.target.value)}>{PRICES.map((p) => <option key={p} value={p}>{pkr(p)}</option>)}</select></div>
       <input value={f.tagline || ''} onChange={(e) => set('tagline', e.target.value)} placeholder="Tagline" />
       <textarea style={{ minHeight: 70 }} value={f.description || ''} onChange={(e) => set('description', e.target.value)} placeholder="Description" />
-      <input value={f.schedule || ''} onChange={(e) => set('schedule', e.target.value)} placeholder="Schedule (empty = coming soon), e.g. Starts 1 Jan, Sat and Sun 8 PM" />
+      <input value={f.schedule || ''} onChange={(e) => set('schedule', e.target.value)} placeholder="Schedule, e.g. Self-paced, or Starts 1 Jan, Sat and Sun 8 PM" />
+      <div className="row"><input value={f.rankTitle || ''} onChange={(e) => set('rankTitle', e.target.value)} placeholder="Rank title (certificate)" /><input value={f.trackTag || ''} onChange={(e) => set('trackTag', e.target.value)} placeholder="Track badge" /></div>
+      <textarea style={{ minHeight: 70 }} value={f.audience || ''} onChange={(e) => set('audience', e.target.value)} placeholder="Who it is for" />
+      <div className="row"><textarea style={{ minHeight: 90 }} value={f.outcomesText} onChange={(e) => set('outcomesText', e.target.value)} placeholder="What you will be able to do (one per line)" /><textarea style={{ minHeight: 90 }} value={f.reqText} onChange={(e) => set('reqText', e.target.value)} placeholder="Requirements (one per line)" /></div>
+      <input value={f.toolsText} onChange={(e) => set('toolsText', e.target.value)} placeholder="Tools, comma separated" />
       <div className="row">
         <label><input type="checkbox" checked={!!f.published} onChange={(e) => set('published', e.target.checked)} /> Published</label>
         <label><input type="checkbox" checked={!!f.hasProjects} onChange={(e) => set('hasProjects', e.target.checked)} /> Has projects</label>
         <label><input type="checkbox" checked={!!f.hasInternship} onChange={(e) => set('hasInternship', e.target.checked)} /> Has internship</label>
         <input value={f.internshipTrack || ''} onChange={(e) => set('internshipTrack', e.target.value)} placeholder="Internship name" />
       </div>
-      <div><label className="mini">Syllabus: “# Module” then lessons, one per line. Add “| link” after a lesson for a video or Drive link (only enrolled students see links). Leave empty for “coming soon”.</label>
+      <div><label className="mini">Syllabus: “# Module”, optional “&gt; summary”, “- key point” lines, then lessons one per line. Add “| link” after a lesson for a video or Drive link (only enrolled students see links).</label>
         <textarea value={f.syllabus} onChange={(e) => set('syllabus', e.target.value)} placeholder={'# Module 1\nLesson 1 | https://...\nLesson 2'} /></div>
       <div><label className="mini">Projects, one per line: “Title | brief”</label>
         <textarea style={{ minHeight: 70 }} value={f.projectsText} onChange={(e) => set('projectsText', e.target.value)} /></div>
@@ -206,7 +213,25 @@ function Messages() {
     </div>));
 }
 
-const VIEWS = { Overview, Trainings, Students, Projects, Hackers, Payments, Messages };
+function Settings() {
+  const [f, setF] = useState(null), [msg, setMsg] = useState('');
+  useEffect(() => { api('/admin/settings').then((d) => setF({ jazzcashNumber: '', jazzcashName: '', easypaisaNumber: '', easypaisaName: '', bank: '', ...d })); }, []);
+  if (!f) return <p className="sub">Loading…</p>;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const save = async () => { try { await api('/admin/settings', { method: 'PUT', body: f }); setMsg('Saved ✔ Students see these on every training page now.'); } catch (e) { setMsg(e.message); } };
+  return (
+    <div className="card stack" style={{ maxWidth: 640 }}>
+      <h3>Payment details students will see</h3>
+      <p className="mini">Leave a method empty to hide it. Students send the money, enter the transaction ID, and you approve it in Payments.</p>
+      <div className="row"><input placeholder="JazzCash number" value={f.jazzcashNumber} onChange={set('jazzcashNumber')} /><input placeholder="JazzCash account name" value={f.jazzcashName} onChange={set('jazzcashName')} /></div>
+      <div className="row"><input placeholder="Easypaisa number" value={f.easypaisaNumber} onChange={set('easypaisaNumber')} /><input placeholder="Easypaisa account name" value={f.easypaisaName} onChange={set('easypaisaName')} /></div>
+      <textarea style={{ minHeight: 80 }} placeholder="Bank transfer details (bank, account title, IBAN)" value={f.bank} onChange={set('bank')} />
+      <div className="row"><button className="btn sm" onClick={save}>Save</button><span className="mini">{msg}</span></div>
+    </div>
+  );
+}
+
+const VIEWS = { Overview, Trainings, Students, Projects, Hackers, Payments, Settings, Messages };
 
 export default function Admin() {
   const [tab, setTab] = useState('Overview');

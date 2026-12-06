@@ -13,7 +13,7 @@ export default function CourseCard({ c, index }) {
       <p style={{ marginTop: 6 }}>{c.tagline}</p>
       <div className="price">{pkr(c.pricePKR)}</div>
       <p className="incl">Training + Certificate{c.hasProjects ? ' + Live Projects' : ''}{c.hasInternship ? ' + Internship' : ''}</p>
-      <p className="incl" style={{ marginTop: 6 }}>Schedule: coming soon</p>
+      <p className="incl" style={{ marginTop: 6 }}>{c.modules?.length || 0} modules · Lessons, Labs and Quizzes · Self-paced</p>
     </Link>
   );
 }

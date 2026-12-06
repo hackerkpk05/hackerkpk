@@ -17,7 +17,7 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-const moduleSchema = new Schema({ title: String, lessons: [String] }, { _id: false });
+const moduleSchema = new Schema({ title: String, summary: String, topics: [String], lessons: [String] }, { _id: false });
 
 const courseSchema = new Schema(
   {
@@ -31,10 +31,14 @@ const courseSchema = new Schema(
     level: { type: String, enum: ['Beginner', 'Intermediate', 'Advanced'] },
     pricePKR: { type: Number, required: true, enum: ALLOWED_PRICES },
     durationWeeks: Number,
-    schedule: String, // empty = "schedule coming soon"
+    schedule: String,
+    audience: String,
+    requirements: [String],
+    outcomes: [String], // what you will be able to do
+    tools: [String],
     hasProjects: { type: Boolean, default: false },
     hasInternship: { type: Boolean, default: false },
-    modules: [moduleSchema], // empty = "syllabus coming soon"
+    modules: [moduleSchema],
     resources: [{ _id: false, lesson: String, url: String }], // video / drive links, only sent to enrolled students
     projects: [{ _id: false, title: String, brief: String }], // unlocked after course completion
     internshipTrack: String, // unlocked after projects
@@ -126,3 +130,7 @@ export const Enrollment = model('Enrollment', enrollmentSchema);
 export const Certificate = model('Certificate', certificateSchema);
 export const Message = model('Message', messageSchema);
 export const PaymentRequest = model('PaymentRequest', paymentRequestSchema);
+
+// Site settings editable from the admin portal (payment numbers, etc.)
+const settingSchema = new Schema({ key: { type: String, unique: true }, value: Schema.Types.Mixed }, { timestamps: true });
+export const Setting = model('Setting', settingSchema);

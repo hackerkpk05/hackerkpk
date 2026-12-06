@@ -9,7 +9,7 @@ Become Hacker KPK. A learning platform (LMS): React + Express + MongoDB for the 
 | 2 | Offensive Hacker | Specialist Hacker | Advanced Hacker Track | 11,300 PKR |
 | 3 | Red Team Hacker | Master Hacker | Principal Hacker Track | 14,300 PKR |
 
-Only 9,300 / 11,300 / 14,300 are accepted (database schema and admin both reject other prices). The full syllabus (12 / 12 / 9 modules, each with Lesson, Lab and Quiz) is created automatically on the first request. Lesson content (videos, notes), schedule and hacker profiles show "coming soon / under work" until you add them in **Admin**. Level 2 and 3 include projects, level 3 includes the internship.
+Only 9,300 / 11,300 / 14,300 are accepted (database schema and admin both reject other prices). The full syllabus (12 / 12 / 9 modules, each with Lesson, Lab and Quiz) is created automatically on the first request. Every training has a detailed syllabus, outcomes, tools, requirements and schedule. Add videos or Drive links per lesson in **Admin > Trainings**. Level 2 and 3 include projects, level 3 includes the internship.
 
 ## Project structure
 ```
@@ -36,7 +36,7 @@ vercel.json       Vercel settings
 6. After everything works, change your Atlas database password and update `MONGODB_URI` in Vercel. Yes, that is the right thing to do, because the old password was shared in a chat.
 
 ## Payments
-- **JazzCash / Easypaisa / bank transfer (works now):** set `PAY_JAZZCASH_NUMBER` (+ `PAY_JAZZCASH_NAME`), `PAY_EASYPAISA_NUMBER` (+ name) and/or `PAY_BANK_DETAILS`. The method then appears on every training page. The student sends the exact amount, enters the transaction ID, and you approve it in **Admin > Payments** after checking your app. No merchant approval needed. Automatic JazzCash / Easypaisa checkout needs merchant credentials from them; when you have a sandbox ID and key, it can be added.
+- **JazzCash / Easypaisa / bank transfer (works now):** enter your numbers in **Admin > Settings** (no redeploy needed; env vars `PAY_*` also work). The methods then appear on every training page. Until you add numbers, students see a "Request payment details" button and you get the request in Admin > Messages. The student sends the exact amount, enters the transaction ID, and you approve it in **Admin > Payments** after checking your app. No merchant approval needed. Automatic JazzCash / Easypaisa checkout needs merchant credentials from them; when you have a sandbox ID and key, it can be added.
 - **PayPal:** create a REST app at developer.paypal.com > Apps & Credentials. Put `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` in the environment. `PAYPAL_ENV=sandbox` is test money, `live` is real money. PayPal cannot charge PKR, so prices are converted to USD with `PKR_PER_USD`. A PayPal "hosted button" has one fixed price, so this project uses the Orders API (price always read from the database).
 - **Stripe** (optional): set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`; webhook `https://hackerkpk.com/api/payments/webhook` (event `checkout.session.completed`).
 

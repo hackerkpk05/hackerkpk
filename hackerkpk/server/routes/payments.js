@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import Stripe from 'stripe';
-import { Course, Enrollment, PaymentRequest } from '../models/index.js';
+import { Course, Enrollment, PaymentRequest, Setting } from '../models/index.js';
 import { requireAuth, validId } from '../middleware/auth.js';
 
 const r = Router();
@@ -109,11 +109,13 @@ r.post('/paypal/capture', requireAuth, async (req, res) => {
 // ---------- Manual payments: JazzCash / Easypaisa / bank transfer ----------
 // The student sends the exact amount to the number shown on the site, then submits the transaction id here.
 // An admin checks it in the admin portal (Payments tab) and approves, which unlocks the training.
-const MANUAL_ENV = { jazzcash: 'PAY_JAZZCASH_NUMBER', easypaisa: 'PAY_EASYPAISA_NUMBER', bank: 'PAY_BANK_DETAILS' };
+const MANUAL_KEY = { jazzcash: ['jazzcashNumber', 'PAY_JAZZCASH_NUMBER'], easypaisa: ['easypaisaNumber', 'PAY_EASYPAISA_NUMBER'], bank: ['bank', 'PAY_BANK_DETAILS'] };
 
 r.post('/manual', requireAuth, validId('courseId'), async (req, res) => {
   const { method, txnId, senderNumber } = req.body || {};
-  if (!MANUAL_ENV[method] || !process.env[MANUAL_ENV[method]]) return res.status(400).json({ error: 'This payment method is not available yet' });
+  const keys = MANUAL_KEY[method];
+  const saved = (await Setting.findOne({ key: 'payments' }))?.value || {};
+  if (!keys || !(saved[keys[0]] || process.env[keys[1]])) return res.status(400).json({ error: 'This payment method is not available' });
   const txn = String(txnId || '').trim();
   if (!/^[A-Za-z0-9._-]{4,60}$/.test(txn)) return res.status(400).json({ error: 'Enter the transaction ID from your payment receipt' });
   const course = await loadCourseForUser(req, res);

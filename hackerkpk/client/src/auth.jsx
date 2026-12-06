@@ -5,7 +5,15 @@ import { getSupabase } from './supabase';
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
-const fail = (error) => { if (error) throw new Error(error.message); };
+const friendly = (m = '') => {
+  if (/email not confirmed/i.test(m)) return 'Please confirm your email first. Open the link we sent you, then login.';
+  if (/invalid login/i.test(m)) return 'Wrong email or password.';
+  if (/already registered|already been registered/i.test(m)) return 'This email already has an account. Please login.';
+  if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
+  if (/provider is not enabled|unsupported provider/i.test(m)) return 'Google login is not switched on yet. Use email and password for now.';
+  return m || 'Something went wrong. Please try again.';
+};
+const fail = (error) => { if (error) throw new Error(friendly(error.message)); };
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

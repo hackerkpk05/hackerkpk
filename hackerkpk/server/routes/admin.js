@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { Course, Hacker, Enrollment, Certificate, User, Message, PaymentRequest, ALLOWED_PRICES } from '../models/index.js';
+import { Course, Hacker, Enrollment, Certificate, User, Message, PaymentRequest, Setting, ALLOWED_PRICES } from '../models/index.js';
 import { requireAuth, requireAdmin, validId, pick } from '../middleware/auth.js';
 import { issueCertificate } from './learn.js';
 
@@ -36,7 +36,7 @@ r.get('/stats', async (_req, res) => {
 
 // ---------- Trainings (courses) ----------
 r.get('/courses', async (_req, res) => res.json(await Course.find().sort({ order: 1, pricePKR: 1 })));
-const COURSE_FIELDS = ['title', 'shortName', 'rankTitle', 'trackTag', 'tagline', 'description', 'level', 'pricePKR', 'durationWeeks', 'schedule', 'hasProjects', 'hasInternship', 'modules', 'resources', 'projects', 'internshipTrack', 'published', 'order'];
+const COURSE_FIELDS = ['title', 'shortName', 'rankTitle', 'trackTag', 'tagline', 'description', 'level', 'pricePKR', 'durationWeeks', 'schedule', 'audience', 'requirements', 'outcomes', 'tools', 'hasProjects', 'hasInternship', 'modules', 'resources', 'projects', 'internshipTrack', 'published', 'order'];
 r.post('/courses', async (req, res) => {
   if (!priceOk(req.body.pricePKR)) return res.status(400).json(priceErr);
   res.status(201).json(await Course.create(pick(req.body, ['slug', ...COURSE_FIELDS])));
@@ -165,6 +165,15 @@ r.post('/payment-requests/:id/approve', validId('id'), async (req, res) => {
 r.post('/payment-requests/:id/reject', validId('id'), async (req, res) => {
   await PaymentRequest.updateOne({ _id: req.params.id }, { status: 'rejected' });
   res.json({ ok: true });
+});
+// Payment numbers shown to students (JazzCash / Easypaisa / bank)
+const SETTING_FIELDS = ['jazzcashNumber', 'jazzcashName', 'easypaisaNumber', 'easypaisaName', 'bank'];
+r.get('/settings', async (_req, res) => res.json((await Setting.findOne({ key: 'payments' }))?.value || {}));
+r.put('/settings', async (req, res) => {
+  const value = {};
+  for (const k of SETTING_FIELDS) value[k] = typeof req.body?.[k] === 'string' ? req.body[k].trim().slice(0, 300) : '';
+  await Setting.findOneAndUpdate({ key: 'payments' }, { value }, { upsert: true });
+  res.json(value);
 });
 r.get('/messages', async (_req, res) => res.json(await Message.find().sort({ createdAt: -1 }).limit(100)));
 r.delete('/messages/:id', validId('id'), async (req, res) => { await Message.findByIdAndDelete(req.params.id); res.json({ ok: true }); });

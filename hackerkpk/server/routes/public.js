@@ -1,25 +1,34 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { Course, Hacker, Certificate, Message } from '../models/index.js';
+import { Course, Hacker, Certificate, Message, Setting } from '../models/index.js';
+import { connectDB } from '../lib/db.js';
 
 const r = Router();
 const PKR_PER_USD = () => Number(process.env.PKR_PER_USD) || 280;
 
 // Everything here is safe to show in the browser (no secrets).
-export const configHandler = (_req, res) => {
+// Payment details come from Admin > Settings (database), with environment variables as a fallback.
+async function paymentSettings() {
+  let db = {};
+  try { await connectDB(); db = (await Setting.findOne({ key: 'payments' }))?.value || {}; } catch { /* database not ready: use env only */ }
+  const pick = (k, env) => (db[k] || process.env[env] || '').toString().trim();
+  const jn = pick('jazzcashNumber', 'PAY_JAZZCASH_NUMBER'), en = pick('easypaisaNumber', 'PAY_EASYPAISA_NUMBER'), bank = pick('bank', 'PAY_BANK_DETAILS');
+  return {
+    jazzcash: jn ? { number: jn, name: pick('jazzcashName', 'PAY_JAZZCASH_NAME') } : null,
+    easypaisa: en ? { number: en, name: pick('easypaisaName', 'PAY_EASYPAISA_NAME') } : null,
+    bank: bank || null,
+  };
+}
+
+export const configHandler = async (_req, res) => {
   res.json({
     supabaseUrl: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || null,
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || null, // publishable key, safe for browsers
-    // Manual payments (shown only when the number is set in the environment)
-    manual: {
-      jazzcash: process.env.PAY_JAZZCASH_NUMBER ? { number: process.env.PAY_JAZZCASH_NUMBER, name: process.env.PAY_JAZZCASH_NAME || '' } : null,
-      easypaisa: process.env.PAY_EASYPAISA_NUMBER ? { number: process.env.PAY_EASYPAISA_NUMBER, name: process.env.PAY_EASYPAISA_NAME || '' } : null,
-      bank: process.env.PAY_BANK_DETAILS || null,
-    },
     paypal: { enabled: !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET), clientId: process.env.PAYPAL_CLIENT_ID || null },
     stripe: !!process.env.STRIPE_SECRET_KEY,
     pkrPerUsd: PKR_PER_USD(),
     contactEmail: process.env.CONTACT_EMAIL || null,
+    manual: await paymentSettings(),
   });
 };
 r.get('/config', configHandler);
