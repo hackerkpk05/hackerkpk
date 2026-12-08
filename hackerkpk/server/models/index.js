@@ -53,11 +53,16 @@ const courseSchema = new Schema(
 const hackerSchema = new Schema(
   {
     name: { type: String, required: true, maxlength: 80 },
+    email: { type: String, maxlength: 120, lowercase: true, trim: true },
     handle: String,
     bio: { type: String, maxlength: 600 },
     link: String,
     photo: String, // image URL
-    permissionGranted: { type: Boolean, default: false }, // only show when true
+    permissionGranted: { type: Boolean, default: false }, // admin approval + explicit consent required
+    displayConsent: { type: Boolean, default: false },
+    marketingConsent: { type: Boolean, default: false },
+    consentAt: Date,
+    applicationStatus: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     contributedContent: { type: Boolean, default: false },
   },
   { timestamps: true }
