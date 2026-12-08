@@ -24,8 +24,10 @@ export const configHandler = async (_req, res) => {
   res.json({
     supabaseUrl: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || null,
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || null, // publishable key, safe for browsers
-    paypal: { enabled: !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET), clientId: process.env.PAYPAL_CLIENT_ID || null },
-    stripe: !!process.env.STRIPE_SECRET_KEY,
+    // Keep every gateway visibly Coming Soon until onboarding and live transaction tests pass.
+    paypal: { enabled: false, status: 'coming_soon' },
+    stripe: { enabled: false, status: 'coming_soon' },
+    localPayments: { jazzcash: 'coming_soon', easypaisa: 'coming_soon' },
     pkrPerUsd: PKR_PER_USD(),
     contactEmail: process.env.CONTACT_EMAIL || null,
     manual: await paymentSettings(),
@@ -48,7 +50,29 @@ r.get('/courses/:slug', async (req, res) => {
 
 // Only hackers who gave permission are ever returned.
 r.get('/hackers', async (_req, res) => {
-  res.json(await Hacker.find({ permissionGranted: true }).select('name handle bio link photo contributedContent'));
+  res.json(await Hacker.find({ permissionGranted: true, displayConsent: true }).select('name handle bio link photo contributedContent'));
+});
+
+// Public applications stay private until reviewed and approved by an administrator.
+r.post('/hackers/apply', rateLimit({ windowMs: 24 * 60 * 60 * 1000, max: 3 }), async (req, res) => {
+  const { name, handle, bio, link, photo, email, displayConsent, marketingConsent } = req.body || {};
+  const ok = (v, n) => typeof v === 'string' && v.trim().length > 0 && v.length <= n;
+  if (!ok(name, 80) || !ok(email, 120) || !displayConsent || !marketingConsent) {
+    return res.status(400).json({ error: 'Name, email and both permission checkboxes are required.' });
+  }
+  const validUrl = (value) => {
+    if (!value) return true;
+    try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; }
+  };
+  if (!validUrl(link) || !validUrl(photo)) return res.status(400).json({ error: 'Profile and photo links must be valid HTTP(S) URLs.' });
+  await Hacker.create({
+    name: name.trim(), handle: String(handle || '').trim().slice(0, 60),
+    bio: String(bio || '').trim().slice(0, 600), link: String(link || '').trim(),
+    photo: String(photo || '').trim(), email: email.trim().toLowerCase(),
+    displayConsent: true, marketingConsent: true, consentAt: new Date(),
+    permissionGranted: false, applicationStatus: 'pending',
+  });
+  res.status(201).json({ ok: true, message: 'Application received. Your profile stays private until reviewed.' });
 });
 
 r.get('/verify/:code', async (req, res) => {
