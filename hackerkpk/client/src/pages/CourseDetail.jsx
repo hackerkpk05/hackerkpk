@@ -172,19 +172,20 @@ export default function CourseDetail() {
           <div className="price" style={{ fontSize: '1.9rem', marginTop: 0 }}>{pkr(c.pricePKR)}</div>
           <p>One-time payment. Certificate included.</p>
           {err && <p className="err">{err}</p>}
-          {user ? (
-            <div className="pay">
-              {cfg && <PayPalButtons course={c} cfg={cfg} onPaid={() => nav('/dashboard?paid=1')} onError={setErr} />}
-              {cfg?.stripe && <button className="btn ghost" onClick={stripeCheckout} disabled={busy}>{busy ? 'Opening…' : 'Pay by card (Stripe)'}</button>}
-              {cfg && <ManualPay course={c} cfg={cfg} />}
-            </div>
-          ) : (
-            <div className="pay">
+          <div className="pay">
+            {!user && <>
               <Link to="/register" className="btn">Create account to enroll</Link>
               <Link to="/login" className="btn ghost">I already have an account</Link>
-              <p className="mini">Pay with JazzCash, Easypaisa, bank transfer or PayPal after you sign in.</p>
+            </>}
+            <div className="mod stack">
+              <b>Payment gateways are being prepared</b>
+              <div className="row"><span>PayPal</span><span className="pill">COMING SOON</span></div>
+              <div className="row"><span>Visa / Mastercard (Stripe)</span><span className="pill">COMING SOON</span></div>
+              <div className="row"><span>JazzCash</span><span className="pill">COMING SOON</span></div>
+              <div className="row"><span>Easypaisa</span><span className="pill">COMING SOON</span></div>
+              <p className="mini">Enrollment and course access will open when secure payment processing is ready. No payment is collected yet.</p>
             </div>
-          )}
+          </div>
         </aside>
       </div>
     </section>

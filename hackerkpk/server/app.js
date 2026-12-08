@@ -29,7 +29,16 @@ app.get('/api/health', async (_req, res) => {
   const has = (k) => !!process.env[k];
   const out = {
     ok: true,
-    env: { MONGODB_URI: has('MONGODB_URI'), SUPABASE_URL: has('SUPABASE_URL') || has('NEXT_PUBLIC_SUPABASE_URL'), SUPABASE_KEY: has('SUPABASE_ANON_KEY') || has('SUPABASE_PUBLISHABLE_KEY'), ADMIN_EMAIL: has('ADMIN_EMAIL'), PAYPAL: has('PAYPAL_CLIENT_ID') && has('PAYPAL_CLIENT_SECRET') },
+    env: {
+      MONGODB_URI: has('MONGODB_URI'),
+      SUPABASE_URL: has('SUPABASE_URL') || has('NEXT_PUBLIC_SUPABASE_URL'),
+      SUPABASE_KEY: has('SUPABASE_ANON_KEY') || has('SUPABASE_PUBLISHABLE_KEY') || has('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
+      ADMIN_EMAIL: has('ADMIN_EMAIL'),
+      PAYPAL: has('PAYPAL_CLIENT_ID') && has('PAYPAL_CLIENT_SECRET'),
+      PAYPAL_LIVE: process.env.PAYPAL_ENV === 'live',
+      STRIPE_SECRET_KEY: has('STRIPE_SECRET_KEY'),
+      STRIPE_WEBHOOK_SECRET: has('STRIPE_WEBHOOK_SECRET'),
+    },
   };
   try { await connectDB(); out.mongo = 'connected'; }
   catch (e) { out.ok = false; out.mongo = 'failed: ' + (e.name || 'error') + (/auth/i.test(e.message) ? ' (wrong username or password)' : /ENOTFOUND|ECONN|timed out|selection/i.test(e.message) ? ' (cannot reach Atlas: allow 0.0.0.0/0 in Atlas Network Access)' : ''); }

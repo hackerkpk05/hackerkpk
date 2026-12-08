@@ -49,10 +49,20 @@ r.put('/courses/:id', validId('id'), async (req, res) => {
 });
 
 // ---------- Hackers portal: hidden until permission is granted ----------
-const HACKER_FIELDS = ['name', 'handle', 'bio', 'link', 'photo', 'permissionGranted', 'contributedContent'];
+const HACKER_FIELDS = ['name', 'email', 'handle', 'bio', 'link', 'photo', 'displayConsent', 'marketingConsent', 'permissionGranted', 'contributedContent', 'applicationStatus'];
 r.get('/hackers', async (_req, res) => res.json(await Hacker.find().sort({ createdAt: -1 })));
 r.post('/hackers', async (req, res) => res.status(201).json(await Hacker.create(pick(req.body, HACKER_FIELDS))));
-r.put('/hackers/:id', validId('id'), async (req, res) => res.json(await Hacker.findByIdAndUpdate(req.params.id, pick(req.body, HACKER_FIELDS), { new: true, runValidators: true })));
+r.put('/hackers/:id', validId('id'), async (req, res) => {
+  const patch = pick(req.body, HACKER_FIELDS);
+  const existing = await Hacker.findById(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Not found' });
+  if (patch.permissionGranted === true && !(patch.displayConsent === true || existing.displayConsent === true)) {
+    return res.status(400).json({ error: 'Explicit profile display permission must be recorded before publishing.' });
+  }
+  if (patch.permissionGranted === true) patch.applicationStatus = 'approved';
+  if (patch.permissionGranted === false && existing.permissionGranted) patch.applicationStatus = 'pending';
+  res.json(await Hacker.findByIdAndUpdate(req.params.id, patch, { new: true, runValidators: true }));
+});
 r.delete('/hackers/:id', validId('id'), async (req, res) => { await Hacker.findByIdAndDelete(req.params.id); res.json({ ok: true }); });
 
 // ---------- Projects portal ----------

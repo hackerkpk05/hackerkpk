@@ -26,7 +26,7 @@ export const Mission = () => (
 export const Privacy = () => (
   <Page title="Privacy Policy">
     <p>We collect only what we need: your name, email, city (optional) and your learning progress. If you sign in with Google, we receive your name, email and profile picture from Google. We never see your Google password.</p>
-    <p>Payments are handled by PayPal and Stripe. We do not store your card details. We only keep the payment amount, date and order reference.</p>
+    <p>Payment gateways are currently marked Coming Soon and no payment is collected through the website yet. When enabled, payment providers will process card or wallet details; Hacker KPK will store only payment references and enrollment records, not full card details.</p>
     <p>We do not sell your data. We use it to run your account, issue certificates and contact you about your training. To delete your account or data, use the Contact page.</p>
   </Page>
 );

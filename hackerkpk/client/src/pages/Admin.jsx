@@ -152,10 +152,10 @@ function Projects() {
 
 function Hackers() {
   const [list, setList] = useState(null);
-  const [f, setF] = useState({ name: '', handle: '', bio: '', link: '', photo: '' });
+  const [f, setF] = useState({ name: '', handle: '', bio: '', link: '', photo: '', displayConsent: false, marketingConsent: false });
   const load = useCallback(() => api('/admin/hackers').then(setList), []);
   useEffect(() => { load(); }, [load]);
-  const add = async (e) => { e.preventDefault(); await api('/admin/hackers', { method: 'POST', body: f }); setF({ name: '', handle: '', bio: '', link: '', photo: '' }); load(); };
+  const add = async (e) => { e.preventDefault(); await api('/admin/hackers', { method: 'POST', body: f }); setF({ name: '', handle: '', bio: '', link: '', photo: '', displayConsent: false, marketingConsent: false }); load(); };
   const upd = async (h, patch) => { await api(`/admin/hackers/${h._id}`, { method: 'PUT', body: patch }); load(); };
   return (
     <>
@@ -164,11 +164,14 @@ function Hackers() {
         <div className="row"><input placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /><input placeholder="Handle" value={f.handle} onChange={(e) => setF({ ...f, handle: e.target.value })} /></div>
         <div className="row"><input placeholder="Profile link (optional)" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} /><input placeholder="Photo URL (optional)" value={f.photo} onChange={(e) => setF({ ...f, photo: e.target.value })} /></div>
         <textarea style={{ minHeight: 70 }} placeholder="Short bio" value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} />
-        <p className="mini">New hackers stay hidden from the website until you tick “Public” (after they give permission).</p>
+        <label className="checkline"><input type="checkbox" checked={f.displayConsent} onChange={(e) => setF({ ...f, displayConsent: e.target.checked })} /> I have explicit permission to publish this profile.</label>
+        <label className="checkline"><input type="checkbox" checked={f.marketingConsent} onChange={(e) => setF({ ...f, marketingConsent: e.target.checked })} /> I have permission to use this profile in promotion.</label>
+        <p className="mini">Profiles stay private until permission is recorded and you approve publication.</p>
         <button className="btn sm" style={{ alignSelf: 'flex-start' }}>Add</button>
       </form>
-      {!list ? <p className="sub">Loading…</p> : <div className="card table-wrap"><table><thead><tr><th>Hacker</th><th>Public</th><th>Gave content</th><th /></tr></thead><tbody>
-        {list.map((h) => <tr key={h._id}><td><b>{h.name}</b> <span className="mini">{h.handle}</span></td>
+      {!list ? <p className="sub">Loading…</p> : <div className="card table-wrap"><table><thead><tr><th>Hacker</th><th>Consent</th><th>Public</th><th>Gave content</th><th /></tr></thead><tbody>
+        {list.map((h) => <tr key={h._id}><td><b>{h.name}</b> <span className="mini">{h.handle} · {h.email || 'admin-added'}</span><br /><span className="mini">{h.applicationStatus || 'admin-added'}</span></td>
+          <td><input type="checkbox" checked={!!h.displayConsent} onChange={(e) => upd(h, { displayConsent: e.target.checked })} title="Explicit display permission recorded" /></td>
           <td><input type="checkbox" checked={h.permissionGranted} onChange={(e) => upd(h, { permissionGranted: e.target.checked })} /></td>
           <td><input type="checkbox" checked={h.contributedContent} onChange={(e) => upd(h, { contributedContent: e.target.checked })} /></td>
           <td><button className="btn ghost sm" onClick={async () => { if (confirm('Delete this hacker?')) { await api(`/admin/hackers/${h._id}`, { method: 'DELETE' }); load(); } }}>Delete</button></td></tr>)}

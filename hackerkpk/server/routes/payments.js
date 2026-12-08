@@ -4,13 +4,23 @@ import { Course, Enrollment, PaymentRequest, Setting } from '../models/index.js'
 import { requireAuth, validId } from '../middleware/auth.js';
 
 const r = Router();
+const livePaymentsEnabled = (_req, res, next) => {
+  if (process.env.PAYMENTS_LIVE_ENABLED !== 'true') {
+    return res.status(503).json({ error: 'Payments are coming soon. Please check back after merchant onboarding is complete.' });
+  }
+  next();
+};
 
 // ---------- helpers ----------
 const stripe = () => {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set');
   return new Stripe(process.env.STRIPE_SECRET_KEY);
 };
-const PKR_PER_USD = () => Number(process.env.PKR_PER_USD) || 280;
+const PKR_PER_USD = () => {
+  const rate = Number(process.env.PKR_PER_USD);
+  if (!Number.isFinite(rate) || rate <= 0) throw new Error('Set a valid PKR_PER_USD exchange rate before enabling PayPal');
+  return rate;
+};
 // PayPal does not support PKR, so the PKR price is converted to USD on the server.
 export const usd = (pkr) => (Math.round((pkr / PKR_PER_USD()) * 100) / 100).toFixed(2);
 const ppBase = () => (process.env.PAYPAL_ENV === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com');
@@ -38,7 +48,7 @@ async function loadCourseForUser(req, res) {
 
 // ---------- PayPal ----------
 // Price is always read from the database, never from the browser.
-r.post('/paypal/create-order', requireAuth, validId('courseId'), async (req, res) => {
+r.post('/paypal/create-order', livePaymentsEnabled, requireAuth, validId('courseId'), async (req, res) => {
   try {
     const course = await loadCourseForUser(req, res);
     if (!course) return;
@@ -65,7 +75,7 @@ r.post('/paypal/create-order', requireAuth, validId('courseId'), async (req, res
   }
 });
 
-r.post('/paypal/capture', requireAuth, async (req, res) => {
+r.post('/paypal/capture', livePaymentsEnabled, requireAuth, async (req, res) => {
   try {
     const orderId = req.body?.orderId;
     if (typeof orderId !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(orderId)) return res.status(400).json({ error: 'Bad order' });
@@ -91,7 +101,7 @@ r.post('/paypal/capture', requireAuth, async (req, res) => {
     if (uid !== String(req.user._id)) return res.status(403).json({ error: 'This payment belongs to another account' });
     const course = await Course.findById(cid);
     if (!course) return res.status(404).json({ error: 'Training not found' });
-    if (cap.amount?.currency_code !== 'USD' || Number(cap.amount.value) + 0.05 < Number(usd(course.pricePKR)))
+    if (cap.amount?.currency_code !== 'USD' || Number(cap.amount.value).toFixed(2) !== Number(usd(course.pricePKR)).toFixed(2))
       return res.status(402).json({ error: 'Paid amount does not match the price' });
 
     await Enrollment.findOneAndUpdate(
@@ -111,7 +121,7 @@ r.post('/paypal/capture', requireAuth, async (req, res) => {
 // An admin checks it in the admin portal (Payments tab) and approves, which unlocks the training.
 const MANUAL_KEY = { jazzcash: ['jazzcashNumber', 'PAY_JAZZCASH_NUMBER'], easypaisa: ['easypaisaNumber', 'PAY_EASYPAISA_NUMBER'], bank: ['bank', 'PAY_BANK_DETAILS'] };
 
-r.post('/manual', requireAuth, validId('courseId'), async (req, res) => {
+r.post('/manual', livePaymentsEnabled, requireAuth, validId('courseId'), async (req, res) => {
   const { method, txnId, senderNumber } = req.body || {};
   const keys = MANUAL_KEY[method];
   const saved = (await Setting.findOne({ key: 'payments' }))?.value || {};
@@ -136,7 +146,7 @@ r.get('/manual/mine', requireAuth, async (req, res) => {
 });
 
 // ---------- Stripe ----------
-r.post('/checkout', requireAuth, validId('courseId'), async (req, res) => {
+r.post('/checkout', livePaymentsEnabled, requireAuth, validId('courseId'), async (req, res) => {
   try {
     const course = await loadCourseForUser(req, res);
     if (!course) return;
@@ -172,21 +182,55 @@ r.post('/checkout', requireAuth, validId('courseId'), async (req, res) => {
 export async function stripeWebhook(req, res) {
   let event;
   try {
+    if (!process.env.STRIPE_WEBHOOK_SECRET) return res.status(503).send('Stripe webhook is not configured');
     event = stripe().webhooks.constructEvent(req.body, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);
   } catch (e) {
     return res.status(400).send(`Webhook error: ${e.message}`);
   }
-  if (event.type === 'checkout.session.completed') {
-    const s = event.data.object;
-    if (s.payment_status === 'paid' && s.metadata?.userId && s.metadata?.courseId) {
+
+  // Fulfil only paid Checkout Sessions. The browser redirect is never proof of payment.
+  // Include async success for any eligible delayed payment method enabled in Stripe.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+    const session = event.data.object;
+    if (session.payment_status === 'paid' && session.mode === 'payment') {
+      const userId = session.metadata?.userId;
+      const courseId = session.metadata?.courseId;
+      if (!userId || !courseId || !validObjectId(userId) || !validObjectId(courseId)) {
+        return res.status(400).json({ error: 'Missing or invalid payment metadata' });
+      }
+
+      const course = await Course.findById(courseId).select('_id pricePKR published');
+      if (!course || !course.published) return res.status(404).json({ error: 'Course not found' });
+
+      // Never unlock a course unless the amount and currency match the server-side course price.
+      const expectedMinor = Math.round(Number(course.pricePKR) * 100);
+      if (String(session.currency).toLowerCase() !== 'pkr' || Number(session.amount_total) !== expectedMinor) {
+        console.error('Stripe amount mismatch', { sessionId: session.id, currency: session.currency, amountTotal: session.amount_total });
+        return res.status(400).json({ error: 'Payment amount or currency mismatch' });
+      }
+
       await Enrollment.findOneAndUpdate(
-        { user: s.metadata.userId, course: s.metadata.courseId },
-        { status: 'active', provider: 'stripe', paidAt: new Date(), stripeSessionId: s.id, paidAmount: (s.amount_total || 0) / 100, paidCurrency: (s.currency || 'pkr').toUpperCase() },
+        { user: userId, course: courseId },
+        {
+          $set: {
+            status: 'active',
+            provider: 'stripe',
+            paidAt: new Date(),
+            stripeSessionId: session.id,
+            paidAmount: Number(session.amount_total) / 100,
+            paidCurrency: 'PKR',
+          },
+        },
         { upsert: true, setDefaultsOnInsert: true }
       );
     }
   }
   res.json({ received: true });
+}
+
+// Keep webhook metadata validation consistent with the MongoDB ObjectId schema.
+function validObjectId(value) {
+  return /^[a-f\\d]{24}$/i.test(String(value || ''));
 }
 
 export default r;

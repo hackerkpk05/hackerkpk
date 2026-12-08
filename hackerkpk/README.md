@@ -1,6 +1,8 @@
 # HACKER KPK - Code
 
-Become Hacker KPK. A learning platform (LMS): React + Express + MongoDB for the learning data, Supabase for login (email, Google, password reset), profiles and photo storage. 3 trainings, projects, internship, verified certificates, PayPal + Stripe payments and an admin portal.
+Become Hacker KPK. A learning platform (LMS): React + Express + MongoDB for course, student, enrollment, payment, project, internship and certificate records; Supabase Auth for email/Google login and password reset, with Supabase profiles/avatar storage. 3 training tracks, projects, internship, verified certificates, PayPal + Stripe integration code reserved for later activation, local gateways marked Coming Soon, and an admin portal.
+
+**Architecture clarification:** this repository uses MongoDB/Mongoose as the LMS application database. Supabase is currently used for authentication and profile/avatar storage, not as the primary LMS database. Do not remove MongoDB or migrate to Supabase PostgreSQL without a deliberate data migration.
 
 ## Trainings (final): 3 names per level, used in 3 places
 | Level | Main name (cards, ads) | Rank title (certificate, LinkedIn) | Track badge | Price |
@@ -37,8 +39,8 @@ vercel.json       Vercel settings
 
 ## Payments
 - **JazzCash / Easypaisa / bank transfer (works now):** enter your numbers in **Admin > Settings** (no redeploy needed; env vars `PAY_*` also work). The methods then appear on every training page. Until you add numbers, students see a "Request payment details" button and you get the request in Admin > Messages. The student sends the exact amount, enters the transaction ID, and you approve it in **Admin > Payments** after checking your app. No merchant approval needed. Automatic JazzCash / Easypaisa checkout needs merchant credentials from them; when you have a sandbox ID and key, it can be added.
-- **PayPal:** create a REST app at developer.paypal.com > Apps & Credentials. Put `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` in the environment. `PAYPAL_ENV=sandbox` is test money, `live` is real money. PayPal cannot charge PKR, so prices are converted to USD with `PKR_PER_USD`. A PayPal "hosted button" has one fixed price, so this project uses the Orders API (price always read from the database).
-- **Stripe** (optional): set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`; webhook `https://hackerkpk.com/api/payments/webhook` (event `checkout.session.completed`).
+- **PayPal (Coming Soon until owner completes representative onboarding and a live payment test):** create a REST app at developer.paypal.com > Apps & Credentials. Put `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` in the environment. `PAYPAL_ENV=sandbox` is test money, `live` is real money. PayPal cannot charge PKR, so prices are converted to USD with `PKR_PER_USD`. This exchange rate must be explicitly configured and kept current; checkout refuses to start if it is missing. A PayPal "hosted button" has one fixed price, so this project uses the Orders API (price always read from the database).
+- **Stripe (Coming Soon until account verification, supported currency and a live payment test are confirmed):** set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`; configure webhook `https://hackerkpk.com/api/payments/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. The server reads prices from MongoDB and the webhook checks paid status, course ID, exact amount and PKR currency before activating enrollment. A live Stripe account must have completed onboarding, enabled card payments, and an attached payout bank account before real charges can be accepted. Confirm PKR presentment is enabled for the account in Stripe Dashboard before enabling this method.
 
 ## Supabase (login, Google, profiles, photos)
 1. **SQL:** run the file in `supabase/migrations/` once (SQL Editor). It creates `profiles` (with row level security, created automatically at sign-up) and a public `avatars` bucket where each student can only write inside their own folder.
@@ -50,7 +52,7 @@ vercel.json       Vercel settings
 How data is split: MongoDB keeps trainings, enrollments, payments, certificates and roles. Supabase keeps who you are (login), profile and photos. The server checks the Supabase login token on every request and links it to the MongoDB student.
 
 ## Admin portal (/admin)
-Overview (students, new signups, payments, database size) · Trainings (price, schedule, content, video/Drive links, projects) · Students (search, manual enroll) · Projects (approve / reject, start / complete internship) · Hackers (hidden until "Public" is ticked) · Payments · Messages (Contact form).
+Overview (students, new signups, payments, database size) · Trainings (price, schedule, content, video/Drive links, projects) · Students (search, manual enroll) · Projects (approve / reject, start / complete internship) · Hackers (public profile and marketing consent captured; applications stay hidden until admin approval) · Payments · Messages (Contact form).
 
 ## Limits to know (free tiers)
 - **MongoDB Atlas free (M0):** 512 MB storage, about 500 connections, about 100 operations per second. Student, enrollment and certificate records are tiny, so storage fits many thousands of students. The first limit you hit is traffic (operations per second) when many students are active at once. Upgrade the cluster before a big launch. Do not store videos in MongoDB; use links (YouTube unlisted, Google Drive, Vimeo).
@@ -66,3 +68,9 @@ Overview (students, new signups, payments, database size) · Trainings (price, s
 
 ## Logo
 `client/public/logo.png` is made from your clean `hackerkpk_logo.jpg` (white on transparent). Replace it with a licensed file if you get one.
+
+
+## Launch status and deferred items
+- PayPal, Stripe, JazzCash and Easypaisa are displayed as **COMING SOON**. Checkout initiation is server-disabled unless `PAYMENTS_LIVE_ENABLED=true` is deliberately set after merchant onboarding, provider credentials, webhook setup and successful live payment/refund tests.
+- The public Hackers page accepts profile applications with separate explicit consent for website display and promotional mentions. Submissions remain private until reviewed and approved by an administrator. No mentor name, endorsement, syllabus contribution or signature is implied by an application.
+- Hacker KPK certificate signatures / mentor co-signatures are intentionally deferred until mentors have formally agreed and a verifiable signature process is designed. Current certificates remain issued by Hacker KPK only.

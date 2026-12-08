@@ -324,3 +324,7 @@ details.module > summary::-webkit-details-marker { display: none; }
 details.module[open] { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.03); }
 .under-work svg { width: 34px; height: 34px; margin-bottom: 8px; }
 aside.sticky { position: sticky; top: 90px; }
+
+/* Explicit-consent controls used by the community profile application. */
+.checkline { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.checkline input[type=checkbox] { margin-top: 4px; flex: 0 0 auto; accent-color: #e5e7eb; }
