@@ -1,0 +1,2350 @@
+[
+ {
+  "slug": "hacker-essentials",
+  "level": 1,
+  "title": "Hacker Essentials",
+  "rank_title": "Associate Hacker",
+  "track_name": "Core Hacker Track",
+  "price_pkr": 9300,
+  "tagline": "Complete cybersecurity foundations for beginners.",
+  "description": "Complete cybersecurity foundations for beginners, covering operating systems, networking, ethical hacking principles and practical introductory labs.",
+  "schedule": "Self-paced. Start the day you enroll. Suggested pace: one module per week (about 12 weeks).",
+  "audience": "Complete beginners, students and anyone starting a cybersecurity career.",
+  "requirements": [
+   "A laptop or PC with 8 GB RAM (4 GB works for light labs)",
+   "Basic computer knowledge",
+   "No coding experience needed"
+  ],
+  "outcomes": [
+   "Set up and use your own safe hacking lab",
+   "Work confidently in Linux and Windows command lines",
+   "Understand networks, ports and protocols",
+   "Run authorized Nmap scans and read traffic in Wireshark",
+   "Do responsible OSINT and understand web basics",
+   "Solve beginner CTF challenges"
+  ],
+  "tools": [
+   "Kali Linux",
+   "VirtualBox",
+   "Nmap",
+   "Wireshark",
+   "Linux CLI",
+   "PowerShell"
+  ],
+  "has_projects": false,
+  "has_internship": false,
+  "projects": [],
+  "modules": [
+   {
+    "pos": 1,
+    "title": "Cybersecurity Fundamentals",
+    "description": "What security protects, who attacks it and the principles every defender and ethical hacker uses.",
+    "objectives": [
+     "Explain the CIA triad with real examples",
+     "Distinguish types of hackers and their motives",
+     "Apply core security principles such as least privilege"
+    ],
+    "lab_title": "Map an incident to the CIA triad",
+    "lab_instructions": "Read three short public breach summaries. For each, write which part of the CIA triad was affected and which security principle would have reduced the damage.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "CIA Triad",
+      "summary": "Confidentiality, integrity and availability, and how attacks break each one."
+     },
+     {
+      "pos": 2,
+      "title": "Types of hackers",
+      "summary": "White, grey and black hat hackers, hacktivists, insiders and state actors."
+     },
+     {
+      "pos": 3,
+      "title": "Security principles",
+      "summary": "Least privilege, defense in depth, zero trust and secure by default."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "A ransomware attack that encrypts hospital records mainly affects which part of the CIA triad?",
+      "options": [
+       "Confidentiality",
+       "Integrity",
+       "Availability",
+       "Authentication"
+      ],
+      "correct": 2,
+      "explanation": "Encrypted, unusable data means the system is not available to the people who need it."
+     },
+     {
+      "pos": 2,
+      "q": "Which hacker tests systems only with written permission?",
+      "options": [
+       "Black hat",
+       "White hat",
+       "Grey hat",
+       "Script kiddie"
+      ],
+      "correct": 1,
+      "explanation": "White hat (ethical) hackers always work with authorization."
+     },
+     {
+      "pos": 3,
+      "q": "Giving each user only the access they need is called:",
+      "options": [
+       "Defense in depth",
+       "Least privilege",
+       "Security through obscurity",
+       "Non-repudiation"
+      ],
+      "correct": 1,
+      "explanation": "Least privilege limits damage if an account is compromised."
+     }
+    ]
+   },
+   {
+    "pos": 2,
+    "title": "Ethical Hacking and Cyber Laws",
+    "description": "Where legal security testing ends and crime begins, with a focus on authorization and Pakistan's PECA.",
+    "objectives": [
+     "Explain why written authorization is mandatory",
+     "Describe scope and rules of engagement",
+     "Summarize PECA 2016 offences relevant to hacking"
+    ],
+    "lab_title": "Write a mini scope document",
+    "lab_instructions": "Using the template provided, write a one-page scope for testing your own lab: targets, allowed techniques, time window and contact person.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Ethical boundaries",
+      "summary": "The ethics of security work and the responsibility that comes with skills."
+     },
+     {
+      "pos": 2,
+      "title": "Authorization and permissions",
+      "summary": "Scope documents, rules of engagement and safe-harbour policies."
+     },
+     {
+      "pos": 3,
+      "title": "Cybersecurity laws and PECA awareness",
+      "summary": "Prevention of Electronic Crimes Act 2016 and international equivalents."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Before testing any system you must have:",
+      "options": [
+       "A VPN",
+       "Written authorization from the owner",
+       "A fast laptop",
+       "A public exploit"
+      ],
+      "correct": 1,
+      "explanation": "Without written permission, testing can be a crime."
+     },
+     {
+      "pos": 2,
+      "q": "PECA 2016 is a law of which country?",
+      "options": [
+       "India",
+       "Pakistan",
+       "UAE",
+       "United Kingdom"
+      ],
+      "correct": 1,
+      "explanation": "The Prevention of Electronic Crimes Act is Pakistan's cybercrime law."
+     },
+     {
+      "pos": 3,
+      "q": "A list of systems you may test is part of the:",
+      "options": [
+       "Scope",
+       "Exploit",
+       "Payload",
+       "Wordlist"
+      ],
+      "correct": 0,
+      "explanation": "Scope defines exactly what is in and out of bounds."
+     }
+    ]
+   },
+   {
+    "pos": 3,
+    "title": "Laboratory Setup",
+    "description": "Build a safe, isolated practice lab at home with VirtualBox and Kali Linux.",
+    "objectives": [
+     "Install VirtualBox and Kali Linux",
+     "Use snapshots and isolated networks",
+     "Deploy intentionally vulnerable practice machines"
+    ],
+    "lab_title": "Build your lab",
+    "lab_instructions": "Install Kali Linux and one vulnerable VM (e.g. Metasploitable) on a host-only network. Take a snapshot of each and submit a screenshot of both machines pinging each other.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "VirtualBox",
+      "summary": "Installing VirtualBox, creating VMs and allocating resources."
+     },
+     {
+      "pos": 2,
+      "title": "Kali Linux",
+      "summary": "Installing and updating Kali, users and first steps."
+     },
+     {
+      "pos": 3,
+      "title": "Safe practice environments",
+      "summary": "Host-only and NAT networks, snapshots and vulnerable VMs."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which VirtualBox network mode keeps lab machines isolated from the internet?",
+      "options": [
+       "Bridged",
+       "Host-only",
+       "NAT with port forwarding",
+       "Public"
+      ],
+      "correct": 1,
+      "explanation": "Host-only networks connect VMs to each other and the host only."
+     },
+     {
+      "pos": 2,
+      "q": "A VM snapshot lets you:",
+      "options": [
+       "Speed up the CPU",
+       "Return the VM to a saved state",
+       "Hack faster",
+       "Share files"
+      ],
+      "correct": 1,
+      "explanation": "Snapshots make it safe to break things and restore."
+     },
+     {
+      "pos": 3,
+      "q": "Kali Linux is based on which distribution?",
+      "options": [
+       "Debian",
+       "Fedora",
+       "Arch",
+       "Windows"
+      ],
+      "correct": 0,
+      "explanation": "Kali is a Debian-based distribution."
+     }
+    ]
+   },
+   {
+    "pos": 4,
+    "title": "Linux Fundamentals",
+    "description": "Become comfortable in the terminal, where most security work happens.",
+    "objectives": [
+     "Navigate the Linux file system",
+     "Use core commands, pipes and redirection",
+     "Read and change file permissions"
+    ],
+    "lab_title": "Terminal treasure hunt",
+    "lab_instructions": "In your Kali VM, use find, grep and file permissions to locate the flag files described in the lab sheet. Record every command you used.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Linux commands",
+      "summary": "ls, cd, cat, grep, find, pipes and redirection."
+     },
+     {
+      "pos": 2,
+      "title": "File systems",
+      "summary": "The Linux directory tree: /etc, /home, /var, /tmp and more."
+     },
+     {
+      "pos": 3,
+      "title": "Permissions and terminal",
+      "summary": "Users, groups, chmod, chown, sudo and SUID basics."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which command shows the contents of a directory?",
+      "options": [
+       "cd",
+       "ls",
+       "pwd",
+       "cat"
+      ],
+      "correct": 1,
+      "explanation": "ls lists directory contents."
+     },
+     {
+      "pos": 2,
+      "q": "chmod 755 gives the owner which permissions?",
+      "options": [
+       "Read only",
+       "Read and write",
+       "Read, write and execute",
+       "None"
+      ],
+      "correct": 2,
+      "explanation": "7 = read (4) + write (2) + execute (1)."
+     },
+     {
+      "pos": 3,
+      "q": "Where are most system configuration files stored?",
+      "options": [
+       "/home",
+       "/etc",
+       "/tmp",
+       "/bin"
+      ],
+      "correct": 1,
+      "explanation": "/etc holds system-wide configuration."
+     }
+    ]
+   },
+   {
+    "pos": 5,
+    "title": "Computer Networking",
+    "description": "How data moves across networks so you can understand where it can be attacked and defended.",
+    "objectives": [
+     "Explain the TCP/IP model",
+     "Describe how DNS and HTTP work",
+     "Identify common ports and protocols"
+    ],
+    "lab_title": "Trace a web request",
+    "lab_instructions": "Use dig, ping and curl -v in your lab to follow one web request from DNS lookup to HTTP response. Annotate each step.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "TCP/IP",
+      "summary": "Layers, IP addressing, subnets and the TCP three-way handshake."
+     },
+     {
+      "pos": 2,
+      "title": "DNS and HTTP",
+      "summary": "Name resolution, records, HTTP methods and status codes."
+     },
+     {
+      "pos": 3,
+      "title": "Ports and protocols",
+      "summary": "Well-known ports, TCP vs UDP and common services."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which port does HTTPS use by default?",
+      "options": [
+       "21",
+       "80",
+       "443",
+       "3389"
+      ],
+      "correct": 2,
+      "explanation": "HTTPS uses TCP port 443."
+     },
+     {
+      "pos": 2,
+      "q": "DNS translates:",
+      "options": [
+       "IP addresses to MAC addresses",
+       "Domain names to IP addresses",
+       "HTTP to HTTPS",
+       "Ports to services"
+      ],
+      "correct": 1,
+      "explanation": "DNS resolves names like hackerkpk.com to IP addresses."
+     },
+     {
+      "pos": 3,
+      "q": "The TCP handshake order is:",
+      "options": [
+       "SYN, ACK, FIN",
+       "SYN, SYN-ACK, ACK",
+       "ACK, SYN, RST",
+       "GET, POST, PUT"
+      ],
+      "correct": 1,
+      "explanation": "TCP connections start with SYN, SYN-ACK, ACK."
+     }
+    ]
+   },
+   {
+    "pos": 6,
+    "title": "Windows Fundamentals",
+    "description": "Understand Windows systems from both the attacker and the defender side.",
+    "objectives": [
+     "Describe the Windows architecture",
+     "Use CMD for system tasks",
+     "Run essential PowerShell commands"
+    ],
+    "lab_title": "Windows system inventory",
+    "lab_instructions": "On a Windows VM, use CMD and PowerShell to list users, running services, open ports and recent security events. Submit your commands and findings.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Windows architecture",
+      "summary": "Users, services, the registry, processes and event logs."
+     },
+     {
+      "pos": 2,
+      "title": "CMD",
+      "summary": "Essential commands: dir, ipconfig, netstat, tasklist, net user."
+     },
+     {
+      "pos": 3,
+      "title": "PowerShell",
+      "summary": "Cmdlets, the pipeline, Get-Process, Get-Service and execution policy."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which PowerShell cmdlet lists running processes?",
+      "options": [
+       "Get-Service",
+       "Get-Process",
+       "Set-Location",
+       "Get-Help"
+      ],
+      "correct": 1,
+      "explanation": "Get-Process lists processes."
+     },
+     {
+      "pos": 2,
+      "q": "Windows stores much of its configuration in the:",
+      "options": [
+       "Registry",
+       "Kernel",
+       "BIOS",
+       "Recycle Bin"
+      ],
+      "correct": 0,
+      "explanation": "The registry is a hierarchical configuration database."
+     },
+     {
+      "pos": 3,
+      "q": "Which command shows network configuration in CMD?",
+      "options": [
+       "ifconfig",
+       "ipconfig",
+       "netcfg",
+       "route print -a"
+      ],
+      "correct": 1,
+      "explanation": "ipconfig shows IP configuration on Windows."
+     }
+    ]
+   },
+   {
+    "pos": 7,
+    "title": "OSINT and Reconnaissance",
+    "description": "Collect information about an authorized target using only public sources, responsibly.",
+    "objectives": [
+     "Use search operators and public records",
+     "Enumerate domains and subdomains passively",
+     "Write a responsible recon report"
+    ],
+    "lab_title": "Recon your own footprint",
+    "lab_instructions": "Run passive OSINT on yourself or an organization that has authorized you. Summarize what is public and recommend how to reduce exposure.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Public information gathering",
+      "summary": "Search operators, social media and public records."
+     },
+     {
+      "pos": 2,
+      "title": "Reconnaissance methods",
+      "summary": "Passive vs active recon, WHOIS, DNS and certificate transparency."
+     },
+     {
+      "pos": 3,
+      "title": "Responsible research",
+      "summary": "Privacy, legality and what never to collect or publish."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Passive reconnaissance means:",
+      "options": [
+       "Scanning ports",
+       "Collecting information without touching the target systems",
+       "Running exploits",
+       "Brute-forcing logins"
+      ],
+      "correct": 1,
+      "explanation": "Passive recon uses only third-party, public sources."
+     },
+     {
+      "pos": 2,
+      "q": "Certificate transparency logs can reveal:",
+      "options": [
+       "Passwords",
+       "Subdomains",
+       "Credit cards",
+       "Private keys"
+      ],
+      "correct": 1,
+      "explanation": "Certificates list hostnames, which exposes subdomains."
+     },
+     {
+      "pos": 3,
+      "q": "Which is responsible OSINT practice?",
+      "options": [
+       "Publishing personal addresses",
+       "Collecting only what the authorized scope requires",
+       "Logging into found accounts",
+       "Contacting family members"
+      ],
+      "correct": 1,
+      "explanation": "Collect the minimum needed and respect privacy."
+     }
+    ]
+   },
+   {
+    "pos": 8,
+    "title": "Network Scanning and Analysis",
+    "description": "Discover hosts and services with Nmap and understand traffic with Wireshark, on authorized networks.",
+    "objectives": [
+     "Perform host discovery and port scans",
+     "Detect service versions",
+     "Capture and filter packets in Wireshark"
+    ],
+    "lab_title": "Scan your lab",
+    "lab_instructions": "Scan your vulnerable VM with nmap -sV, then capture the scan in Wireshark. Explain what the SYN packets and responses show.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Nmap",
+      "summary": "Host discovery, TCP/UDP scans, timing and output formats."
+     },
+     {
+      "pos": 2,
+      "title": "Wireshark",
+      "summary": "Capturing, display filters and following streams."
+     },
+     {
+      "pos": 3,
+      "title": "Authorized network analysis",
+      "summary": "Scanning only in scope and avoiding disruption."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which Nmap option detects service versions?",
+      "options": [
+       "-sV",
+       "-p-",
+       "-Pn",
+       "-oN"
+      ],
+      "correct": 0,
+      "explanation": "-sV enables version detection."
+     },
+     {
+      "pos": 2,
+      "q": "A Wireshark display filter for HTTP traffic is:",
+      "options": [
+       "port 80 only",
+       "http",
+       "tcp.flags",
+       "dns.qry"
+      ],
+      "correct": 1,
+      "explanation": "The display filter \"http\" shows HTTP packets."
+     },
+     {
+      "pos": 3,
+      "q": "Scanning a network you do not own without permission is:",
+      "options": [
+       "Always legal",
+       "Potentially illegal",
+       "Required for learning",
+       "Encouraged"
+      ],
+      "correct": 1,
+      "explanation": "Unauthorized scanning can violate laws and policies."
+     }
+    ]
+   },
+   {
+    "pos": 9,
+    "title": "Web Technology Fundamentals",
+    "description": "How websites work before learning how they break.",
+    "objectives": [
+     "Read basic HTML and forms",
+     "Explain cookies and sessions",
+     "Inspect HTTP requests with browser tools"
+    ],
+    "lab_title": "Inspect a login flow",
+    "lab_instructions": "On a practice app in your lab, use browser developer tools to record the requests made during login. Identify the session cookie and its flags.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "HTML",
+      "summary": "Structure, forms, inputs and how browsers render pages."
+     },
+     {
+      "pos": 2,
+      "title": "Cookies and sessions",
+      "summary": "How websites remember users, session IDs and cookie flags."
+     },
+     {
+      "pos": 3,
+      "title": "HTTP requests",
+      "summary": "Methods, headers, status codes and browser developer tools."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which HTTP method usually submits a login form?",
+      "options": [
+       "GET",
+       "POST",
+       "DELETE",
+       "TRACE"
+      ],
+      "correct": 1,
+      "explanation": "Forms that change state normally use POST."
+     },
+     {
+      "pos": 2,
+      "q": "The HttpOnly cookie flag:",
+      "options": [
+       "Encrypts the cookie",
+       "Stops JavaScript reading the cookie",
+       "Makes it expire faster",
+       "Sends it over HTTP only"
+      ],
+      "correct": 1,
+      "explanation": "HttpOnly reduces session theft via XSS."
+     },
+     {
+      "pos": 3,
+      "q": "HTTP status 404 means:",
+      "options": [
+       "Server error",
+       "Not found",
+       "Redirect",
+       "Unauthorized"
+      ],
+      "correct": 1,
+      "explanation": "404 = resource not found."
+     }
+    ]
+   },
+   {
+    "pos": 10,
+    "title": "Password Security",
+    "description": "How accounts are lost and how strong authentication protects them.",
+    "objectives": [
+     "Explain hashing and salting",
+     "Describe common authentication weaknesses",
+     "Recognize social engineering attempts"
+    ],
+    "lab_title": "Password audit (lab only)",
+    "lab_instructions": "In your lab, test the strength of sample hashes provided in the lab sheet with a wordlist, then write a password policy that would have prevented the weak ones.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Password security",
+      "summary": "Hashing, salting, password strength and managers."
+     },
+     {
+      "pos": 2,
+      "title": "Authentication",
+      "summary": "MFA, lockouts, session handling and common weaknesses."
+     },
+     {
+      "pos": 3,
+      "title": "Social engineering awareness",
+      "summary": "Phishing, pretexting and how to verify requests."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Adding a random value to a password before hashing is called:",
+      "options": [
+       "Encoding",
+       "Salting",
+       "Encrypting",
+       "Peppering the database"
+      ],
+      "correct": 1,
+      "explanation": "Salts make identical passwords hash differently."
+     },
+     {
+      "pos": 2,
+      "q": "Which best protects an account if its password leaks?",
+      "options": [
+       "A longer username",
+       "Multi-factor authentication",
+       "Changing the email",
+       "Clearing cookies"
+      ],
+      "correct": 1,
+      "explanation": "MFA requires a second factor."
+     },
+     {
+      "pos": 3,
+      "q": "An email urgently asking you to \"verify your bank password\" is likely:",
+      "options": [
+       "A system update",
+       "Phishing",
+       "A firewall alert",
+       "Encryption"
+      ],
+      "correct": 1,
+      "explanation": "Urgency plus credential requests are classic phishing signs."
+     }
+    ]
+   },
+   {
+    "pos": 11,
+    "title": "Malware Awareness and Defense",
+    "description": "Recognize malware families and the basic defenses that stop them.",
+    "objectives": [
+     "Classify common malware types",
+     "Apply basic detection techniques",
+     "Recommend prevention controls"
+    ],
+    "lab_title": "Indicator hunt",
+    "lab_instructions": "Review the provided (harmless) process and network logs and identify three indicators of compromise. Explain how each could be prevented.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Malware types",
+      "summary": "Viruses, worms, trojans, ransomware, spyware and botnets."
+     },
+     {
+      "pos": 2,
+      "title": "Basic detection",
+      "summary": "Indicators of compromise, antivirus and suspicious process checks."
+     },
+     {
+      "pos": 3,
+      "title": "Prevention",
+      "summary": "Updates, backups, least privilege and user awareness."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Malware that encrypts files and demands payment is:",
+      "options": [
+       "Spyware",
+       "Adware",
+       "Ransomware",
+       "Rootkit"
+      ],
+      "correct": 2,
+      "explanation": "Ransomware holds data hostage."
+     },
+     {
+      "pos": 2,
+      "q": "Which is the best protection against ransomware data loss?",
+      "options": [
+       "Offline backups",
+       "Faster internet",
+       "More RAM",
+       "Disabling the firewall"
+      ],
+      "correct": 0,
+      "explanation": "Tested offline backups allow recovery."
+     },
+     {
+      "pos": 3,
+      "q": "A worm differs from a virus because it:",
+      "options": [
+       "Needs a host file",
+       "Spreads by itself across networks",
+       "Is always harmless",
+       "Only affects phones"
+      ],
+      "correct": 1,
+      "explanation": "Worms self-propagate."
+     }
+    ]
+   },
+   {
+    "pos": 12,
+    "title": "Beginner CTF and Assessment",
+    "description": "Prove your skills in practical challenges and the final beginner assessment.",
+    "objectives": [
+     "Solve beginner CTF challenges",
+     "Document your methodology",
+     "Complete the final beginner project"
+    ],
+    "lab_title": "Beginner CTF",
+    "lab_instructions": "Solve at least five challenges in the HACKER KPK beginner CTF set (lab environment). Submit a write-up explaining each flag.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Practical challenges",
+      "summary": "Linux, networking, web and OSINT challenges in a safe environment."
+     },
+     {
+      "pos": 2,
+      "title": "Knowledge assessment",
+      "summary": "Review of all modules before the final quiz."
+     },
+     {
+      "pos": 3,
+      "title": "Final beginner project",
+      "summary": "A short write-up of a complete lab exercise."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "In a CTF, a \"flag\" is:",
+      "options": [
+       "A warning",
+       "A secret string that proves you solved a challenge",
+       "A network packet",
+       "A virus"
+      ],
+      "correct": 1,
+      "explanation": "Flags prove a challenge was solved."
+     },
+     {
+      "pos": 2,
+      "q": "Why write a methodology for each challenge?",
+      "options": [
+       "To slow down",
+       "So results can be reproduced and reported",
+       "It is not useful",
+       "To hide steps"
+      ],
+      "correct": 1,
+      "explanation": "Clear documentation is the core of professional work."
+     },
+     {
+      "pos": 3,
+      "q": "CTF challenges should be practiced:",
+      "options": [
+       "On any website",
+       "In authorized environments only",
+       "On government sites",
+       "On friends' phones"
+      ],
+      "correct": 1,
+      "explanation": "Only use platforms and labs that authorize you."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "offensive-hacker",
+  "level": 2,
+  "title": "Offensive Hacker",
+  "rank_title": "Specialist Hacker",
+  "track_name": "Advanced Hacker Track",
+  "price_pkr": 11300,
+  "tagline": "Practical offensive security and professional assessments.",
+  "description": "Practical offensive security training covering penetration testing, web vulnerabilities, network security and professional security assessments.",
+  "schedule": "Self-paced. Suggested pace: one module per week (about 12 weeks), plus project time.",
+  "audience": "Students who completed Hacker Essentials or have equivalent skills.",
+  "requirements": [
+   "Linux command line and basic networking",
+   "A laptop with 8 GB RAM or more",
+   "Hacker Essentials or equivalent knowledge"
+  ],
+  "outcomes": [
+   "Follow a professional penetration testing methodology",
+   "Find and explain OWASP Top 10 vulnerabilities",
+   "Use Burp Suite, Metasploit and vulnerability scanners in labs",
+   "Perform lab-based privilege escalation",
+   "Understand Active Directory and wireless security",
+   "Write a professional assessment report"
+  ],
+  "tools": [
+   "Burp Suite",
+   "Metasploit",
+   "Nessus / OpenVAS",
+   "Nmap",
+   "Kali Linux",
+   "Wireshark"
+  ],
+  "has_projects": true,
+  "has_internship": false,
+  "projects": [
+   {
+    "title": "Practical Penetration Test Report",
+    "brief": "Assess an assigned lab target end to end and deliver a professional penetration test report.",
+    "instructions": "Use only the lab target assigned in your portal. Include scope, methodology, findings with risk ratings, evidence and remediation. Submit a PDF report or a link to it.",
+    "unlock": "training_completed",
+    "pos": 1
+   }
+  ],
+  "modules": [
+   {
+    "pos": 1,
+    "title": "Penetration Testing Methodology",
+    "description": "Follow the same structured process professional testers use.",
+    "objectives": [
+     "Describe the phases of a penetration test",
+     "Use PTES and OWASP guides",
+     "Plan a test within agreed rules of engagement"
+    ],
+    "lab_title": "Plan an assessment",
+    "lab_instructions": "Write a test plan for the lab target: phases, tools, timeline and evidence you will collect.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "PTES",
+      "summary": "The Penetration Testing Execution Standard phases."
+     },
+     {
+      "pos": 2,
+      "title": "OWASP",
+      "summary": "OWASP Testing Guide and how to use it."
+     },
+     {
+      "pos": 3,
+      "title": "Testing methodology",
+      "summary": "Planning, evidence collection and communication."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which phase comes first in a penetration test?",
+      "options": [
+       "Exploitation",
+       "Pre-engagement and scoping",
+       "Reporting",
+       "Post-exploitation"
+      ],
+      "correct": 1,
+      "explanation": "Scope and permissions are agreed before any testing."
+     },
+     {
+      "pos": 2,
+      "q": "OWASP mainly focuses on:",
+      "options": [
+       "Hardware",
+       "Web application security",
+       "Physical security",
+       "Networking cables"
+      ],
+      "correct": 1,
+      "explanation": "OWASP is the Open Worldwide Application Security Project."
+     },
+     {
+      "pos": 3,
+      "q": "Collecting screenshots and logs during testing is important for:",
+      "options": [
+       "Decoration",
+       "Evidence in the report",
+       "Speed",
+       "Hiding activity"
+      ],
+      "correct": 1,
+      "explanation": "Evidence proves and reproduces findings."
+     }
+    ]
+   },
+   {
+    "pos": 2,
+    "title": "Burp Suite",
+    "description": "Master the main tool for web application testing in authorized environments.",
+    "objectives": [
+     "Configure Burp as a proxy",
+     "Modify and replay requests with Repeater",
+     "Test web apps within scope"
+    ],
+    "lab_title": "Intercept and modify",
+    "lab_instructions": "Proxy a lab web app through Burp, change a parameter in Repeater and document how the response changes.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Proxy",
+      "summary": "Intercepting browser traffic and managing scope."
+     },
+     {
+      "pos": 2,
+      "title": "Repeater",
+      "summary": "Editing and replaying requests to test behaviour."
+     },
+     {
+      "pos": 3,
+      "title": "Authorized web testing",
+      "summary": "Scope control, safe settings and rate limits."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Burp Repeater is used to:",
+      "options": [
+       "Crack passwords",
+       "Manually modify and resend requests",
+       "Scan ports",
+       "Write reports"
+      ],
+      "correct": 1,
+      "explanation": "Repeater replays edited requests."
+     },
+     {
+      "pos": 2,
+      "q": "Burp Proxy works by:",
+      "options": [
+       "Sitting between the browser and the server",
+       "Replacing the server",
+       "Encrypting the disk",
+       "Blocking DNS"
+      ],
+      "correct": 0,
+      "explanation": "It intercepts traffic as a man-in-the-middle proxy you control."
+     },
+     {
+      "pos": 3,
+      "q": "Setting a target scope in Burp helps:",
+      "options": [
+       "Avoid testing out-of-scope hosts",
+       "Speed up the internet",
+       "Hide traffic",
+       "Bypass laws"
+      ],
+      "correct": 0,
+      "explanation": "Scope keeps testing within authorization."
+     }
+    ]
+   },
+   {
+    "pos": 3,
+    "title": "OWASP Top 10",
+    "description": "Understand, exploit in labs, and fix the most common web vulnerabilities.",
+    "objectives": [
+     "Explain and test SQL injection",
+     "Explain and test cross-site scripting",
+     "Identify CSRF and IDOR flaws"
+    ],
+    "lab_title": "Web vulnerability lab",
+    "lab_instructions": "In DVWA or a similar lab, demonstrate one SQL injection and one XSS, then show the code change that fixes each.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "SQL Injection",
+      "summary": "How untrusted input reaches queries, and parameterized queries as the fix."
+     },
+     {
+      "pos": 2,
+      "title": "XSS",
+      "summary": "Reflected, stored and DOM XSS and output encoding."
+     },
+     {
+      "pos": 3,
+      "title": "CSRF and IDOR",
+      "summary": "Forged requests and broken object-level access control."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "The best fix for SQL injection is:",
+      "options": [
+       "Hiding errors",
+       "Parameterized queries",
+       "Longer passwords",
+       "Using HTTPS"
+      ],
+      "correct": 1,
+      "explanation": "Parameters keep data separate from SQL code."
+     },
+     {
+      "pos": 2,
+      "q": "IDOR happens when an app:",
+      "options": [
+       "Uses weak passwords",
+       "Fails to check that a user may access a referenced object",
+       "Uses HTTP",
+       "Has no logo"
+      ],
+      "correct": 1,
+      "explanation": "Insecure direct object references are access-control failures."
+     },
+     {
+      "pos": 3,
+      "q": "Stored XSS is dangerous because:",
+      "options": [
+       "It runs for every user who views the infected page",
+       "It needs physical access",
+       "It only affects the attacker",
+       "It cannot run JavaScript"
+      ],
+      "correct": 0,
+      "explanation": "The payload is saved and served to other users."
+     }
+    ]
+   },
+   {
+    "pos": 4,
+    "title": "Advanced Web Vulnerabilities",
+    "description": "Go deeper into server-side vulnerabilities in lab environments.",
+    "objectives": [
+     "Test file upload controls",
+     "Explain SSRF and its impact",
+     "Identify command injection"
+    ],
+    "lab_title": "Server-side lab",
+    "lab_instructions": "Demonstrate an insecure file upload in your lab and write the validation rules that prevent it.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "File upload vulnerabilities",
+      "summary": "Type checks, storage locations and execution risks."
+     },
+     {
+      "pos": 2,
+      "title": "SSRF",
+      "summary": "Server-side request forgery and internal metadata exposure."
+     },
+     {
+      "pos": 3,
+      "title": "Command injection",
+      "summary": "Unsafe system calls and how to avoid them."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "SSRF tricks a server into:",
+      "options": [
+       "Sending requests the attacker chooses",
+       "Deleting cookies",
+       "Changing DNS",
+       "Encrypting files"
+      ],
+      "correct": 0,
+      "explanation": "The server makes requests on the attacker's behalf."
+     },
+     {
+      "pos": 2,
+      "q": "A safe file upload should:",
+      "options": [
+       "Allow any extension",
+       "Validate type and store files outside the web root",
+       "Run uploaded files",
+       "Trust the filename"
+      ],
+      "correct": 1,
+      "explanation": "Validation and safe storage prevent execution."
+     },
+     {
+      "pos": 3,
+      "q": "Command injection occurs when user input is:",
+      "options": [
+       "Logged",
+       "Passed unsafely to a system shell",
+       "Encrypted",
+       "Displayed"
+      ],
+      "correct": 1,
+      "explanation": "Unsanitized input reaches the shell."
+     }
+    ]
+   },
+   {
+    "pos": 5,
+    "title": "Network Penetration Testing",
+    "description": "Assess networks and learn Metasploit fundamentals in authorized labs.",
+    "objectives": [
+     "Enumerate network services",
+     "Use Metasploit modules safely",
+     "Document network findings"
+    ],
+    "lab_title": "Lab network assessment",
+    "lab_instructions": "Enumerate Metasploitable, exploit one known vulnerable service with Metasploit and record the evidence.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Network assessment",
+      "summary": "Enumeration of SMB, FTP, SSH and other services."
+     },
+     {
+      "pos": 2,
+      "title": "Metasploit fundamentals",
+      "summary": "Modules, options, payloads and sessions."
+     },
+     {
+      "pos": 3,
+      "title": "Authorized testing",
+      "summary": "Avoiding disruption and staying in scope."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "In Metasploit, RHOSTS sets:",
+      "options": [
+       "The attacker IP",
+       "The target address",
+       "The payload size",
+       "The log file"
+      ],
+      "correct": 1,
+      "explanation": "RHOSTS = remote target hosts."
+     },
+     {
+      "pos": 2,
+      "q": "Enumeration means:",
+      "options": [
+       "Deleting logs",
+       "Collecting detailed information about services and users",
+       "Encrypting traffic",
+       "Writing the report"
+      ],
+      "correct": 1,
+      "explanation": "Enumeration gathers details for later phases."
+     },
+     {
+      "pos": 3,
+      "q": "Exploits should be run:",
+      "options": [
+       "On any IP",
+       "Only against in-scope, authorized systems",
+       "On production without notice",
+       "Never documented"
+      ],
+      "correct": 1,
+      "explanation": "Authorization and scope always apply."
+     }
+    ]
+   },
+   {
+    "pos": 6,
+    "title": "Vulnerability Assessment",
+    "description": "Find weaknesses quickly with scanners and separate real risk from noise.",
+    "objectives": [
+     "Run and tune Nessus and OpenVAS scans",
+     "Rate findings with CVSS",
+     "Write vulnerability reports"
+    ],
+    "lab_title": "Scan and triage",
+    "lab_instructions": "Scan your lab network, verify two findings manually and remove one false positive. Rate each with CVSS.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Nessus",
+      "summary": "Policies, credentialed scans and results."
+     },
+     {
+      "pos": 2,
+      "title": "OpenVAS",
+      "summary": "Open-source scanning with Greenbone."
+     },
+     {
+      "pos": 3,
+      "title": "Vulnerability reports",
+      "summary": "CVSS, false positives and remediation priorities."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "CVSS is used to:",
+      "options": [
+       "Encrypt data",
+       "Score vulnerability severity",
+       "Scan ports",
+       "Write malware"
+      ],
+      "correct": 1,
+      "explanation": "The Common Vulnerability Scoring System rates severity."
+     },
+     {
+      "pos": 2,
+      "q": "A false positive is:",
+      "options": [
+       "A real vulnerability",
+       "A reported issue that is not actually present",
+       "A missed vulnerability",
+       "A patch"
+      ],
+      "correct": 1,
+      "explanation": "False positives must be verified and removed."
+     },
+     {
+      "pos": 3,
+      "q": "Credentialed scans usually:",
+      "options": [
+       "Find fewer issues",
+       "See more detail about installed software",
+       "Are illegal",
+       "Skip patches"
+      ],
+      "correct": 1,
+      "explanation": "Logging in allows deeper checks."
+     }
+    ]
+   },
+   {
+    "pos": 7,
+    "title": "Privilege Escalation",
+    "description": "Turn a low-privilege foothold into full control in lab machines, and learn how to prevent it.",
+    "objectives": [
+     "Find Linux privilege escalation paths",
+     "Find Windows privilege escalation paths",
+     "Recommend hardening controls"
+    ],
+    "lab_title": "Escalate in the lab",
+    "lab_instructions": "Gain root on a lab Linux VM through a misconfiguration, then write the fix that prevents it.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Linux security",
+      "summary": "SUID binaries, sudo misconfigurations and cron jobs."
+     },
+     {
+      "pos": 2,
+      "title": "Windows security",
+      "summary": "Service permissions, unquoted paths and tokens."
+     },
+     {
+      "pos": 3,
+      "title": "Lab-based privilege escalation",
+      "summary": "Enumeration scripts and safe practice."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "A SUID binary runs with:",
+      "options": [
+       "The caller's permissions",
+       "The file owner's permissions",
+       "No permissions",
+       "Guest permissions"
+      ],
+      "correct": 1,
+      "explanation": "SUID executes as the owner, often root."
+     },
+     {
+      "pos": 2,
+      "q": "Which command lists what a user may run with sudo?",
+      "options": [
+       "sudo -l",
+       "ls -la",
+       "whoami",
+       "id -u"
+      ],
+      "correct": 0,
+      "explanation": "sudo -l shows allowed commands."
+     },
+     {
+      "pos": 3,
+      "q": "The best defense against privilege escalation is:",
+      "options": [
+       "More users",
+       "Least privilege and patching",
+       "Disabling logs",
+       "Longer hostnames"
+      ],
+      "correct": 1,
+      "explanation": "Limit rights and fix known flaws."
+     }
+    ]
+   },
+   {
+    "pos": 8,
+    "title": "Active Directory Fundamentals",
+    "description": "Understand the identity system most companies run on.",
+    "objectives": [
+     "Describe domain architecture",
+     "Explain Kerberos and NTLM authentication",
+     "Identify insecure configurations"
+    ],
+    "lab_title": "Build a mini domain",
+    "lab_instructions": "Set up a small AD lab (one DC, one client), create users and groups and review a misconfiguration from the lab sheet.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Domain architecture",
+      "summary": "Domains, forests, OUs, users, groups and GPOs."
+     },
+     {
+      "pos": 2,
+      "title": "Authentication",
+      "summary": "Kerberos tickets and NTLM."
+     },
+     {
+      "pos": 3,
+      "title": "Security configurations",
+      "summary": "Common misconfigurations and hardening."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "A Domain Controller:",
+      "options": [
+       "Hosts websites",
+       "Authenticates users in an AD domain",
+       "Is a firewall",
+       "Is a router"
+      ],
+      "correct": 1,
+      "explanation": "DCs run Active Directory Domain Services."
+     },
+     {
+      "pos": 2,
+      "q": "Kerberos uses:",
+      "options": [
+       "Tickets",
+       "Cookies",
+       "Certificates only",
+       "SMS codes"
+      ],
+      "correct": 0,
+      "explanation": "Kerberos issues TGTs and service tickets."
+     },
+     {
+      "pos": 3,
+      "q": "Group Policy Objects are used to:",
+      "options": [
+       "Send email",
+       "Apply settings across domain computers",
+       "Scan ports",
+       "Crack hashes"
+      ],
+      "correct": 1,
+      "explanation": "GPOs centrally configure machines."
+     }
+    ]
+   },
+   {
+    "pos": 9,
+    "title": "Wireless Security",
+    "description": "Understand and test Wi-Fi security on networks you own or are authorized to test.",
+    "objectives": [
+     "Explain wireless protocols",
+     "Assess WPA2/WPA3 security",
+     "Recommend Wi-Fi hardening"
+    ],
+    "lab_title": "Assess your own Wi-Fi",
+    "lab_instructions": "Review your own router configuration and write a hardening checklist (encryption, WPS, admin password, firmware).",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Wireless protocols",
+      "summary": "802.11 standards, WEP, WPA2 and WPA3."
+     },
+     {
+      "pos": 2,
+      "title": "Wi-Fi security",
+      "summary": "Handshakes, rogue access points and evil twins."
+     },
+     {
+      "pos": 3,
+      "title": "Authorized wireless assessment",
+      "summary": "Testing only your own or authorized networks."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Which Wi-Fi security protocol is weakest?",
+      "options": [
+       "WPA3",
+       "WPA2",
+       "WEP",
+       "WPA2-Enterprise"
+      ],
+      "correct": 2,
+      "explanation": "WEP is broken and should never be used."
+     },
+     {
+      "pos": 2,
+      "q": "An \"evil twin\" is:",
+      "options": [
+       "A backup router",
+       "A fake access point imitating a real one",
+       "A strong password",
+       "A VPN"
+      ],
+      "correct": 1,
+      "explanation": "Evil twins trick users into connecting."
+     },
+     {
+      "pos": 3,
+      "q": "Testing a neighbour's Wi-Fi without permission is:",
+      "options": [
+       "Fine",
+       "Illegal and unethical",
+       "Required",
+       "Encouraged in CTFs"
+      ],
+      "correct": 1,
+      "explanation": "Only test networks you are authorized to test."
+     }
+    ]
+   },
+   {
+    "pos": 10,
+    "title": "Professional Reporting",
+    "description": "Turn technical findings into reports that clients understand and act on.",
+    "objectives": [
+     "Document vulnerabilities clearly",
+     "Assign risk ratings",
+     "Write executive and technical sections"
+    ],
+    "lab_title": "Write a finding",
+    "lab_instructions": "Write a complete report entry for one vulnerability you found in the labs, including evidence and remediation.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Vulnerability documentation",
+      "summary": "Title, description, evidence and reproduction steps."
+     },
+     {
+      "pos": 2,
+      "title": "Risk ratings",
+      "summary": "Likelihood, impact and CVSS."
+     },
+     {
+      "pos": 3,
+      "title": "Professional reports",
+      "summary": "Executive summary, findings and remediation."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "The executive summary is written for:",
+      "options": [
+       "Attackers",
+       "Management and non-technical readers",
+       "Compilers",
+       "Search engines"
+      ],
+      "correct": 1,
+      "explanation": "It explains business risk simply."
+     },
+     {
+      "pos": 2,
+      "q": "Every finding should include:",
+      "options": [
+       "Only a screenshot",
+       "Description, evidence, impact and remediation",
+       "The tester's opinion only",
+       "Exploit code for the public"
+      ],
+      "correct": 1,
+      "explanation": "Complete findings are actionable."
+     },
+     {
+      "pos": 3,
+      "q": "Risk is commonly assessed as:",
+      "options": [
+       "Speed × size",
+       "Likelihood × impact",
+       "Ports × hosts",
+       "Cost × time"
+      ],
+      "correct": 1,
+      "explanation": "Risk combines likelihood and impact."
+     }
+    ]
+   },
+   {
+    "pos": 11,
+    "title": "Hands-on Security Labs",
+    "description": "Practice complete attack chains on realistic lab machines.",
+    "objectives": [
+     "Complete full attack chains",
+     "Take structured notes",
+     "Review and learn from walkthroughs"
+    ],
+    "lab_title": "Complete two machines",
+    "lab_instructions": "Complete two beginner/intermediate machines on an authorized platform and submit your notes.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Practice environments",
+      "summary": "TryHackMe, HackTheBox and local vulnerable VMs."
+     },
+     {
+      "pos": 2,
+      "title": "Guided exercises",
+      "summary": "Step-by-step machines from recon to root."
+     },
+     {
+      "pos": 3,
+      "title": "Authorized challenges",
+      "summary": "Rules of practice platforms and fair play."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Practice platforms are legal because:",
+      "options": [
+       "They are hidden",
+       "They explicitly authorize testing of their machines",
+       "They are slow",
+       "They are free"
+      ],
+      "correct": 1,
+      "explanation": "Authorization makes testing legal."
+     },
+     {
+      "pos": 2,
+      "q": "Good notes should include:",
+      "options": [
+       "Only the flag",
+       "Commands, results and reasoning",
+       "Nothing",
+       "Other users' answers"
+      ],
+      "correct": 1,
+      "explanation": "Notes become your report."
+     },
+     {
+      "pos": 3,
+      "q": "Reading a walkthrough after finishing helps you:",
+      "options": [
+       "Cheat",
+       "Learn alternative techniques",
+       "Lose points",
+       "Nothing"
+      ],
+      "correct": 1,
+      "explanation": "Reviews show other approaches."
+     }
+    ]
+   },
+   {
+    "pos": 12,
+    "title": "Intermediate CTF and Assessment",
+    "description": "Test everything in a harder practical assessment.",
+    "objectives": [
+     "Solve web, network and privilege challenges",
+     "Work under time limits",
+     "Complete the final project"
+    ],
+    "lab_title": "Intermediate CTF",
+    "lab_instructions": "Complete the HACKER KPK intermediate CTF set and write up at least five challenges.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Practical assessment",
+      "summary": "Timed practical tasks across all modules."
+     },
+     {
+      "pos": 2,
+      "title": "Challenge solving",
+      "summary": "Strategy, prioritization and documentation."
+     },
+     {
+      "pos": 3,
+      "title": "Final project",
+      "summary": "Prepare and submit the penetration test report project."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Under time pressure the best strategy is:",
+      "options": [
+       "Random guessing",
+       "Prioritize likely paths and document as you go",
+       "Skip notes",
+       "Restart often"
+      ],
+      "correct": 1,
+      "explanation": "Structured work is faster."
+     },
+     {
+      "pos": 2,
+      "q": "A final report should be reviewed for:",
+      "options": [
+       "Colour only",
+       "Accuracy, clarity and evidence",
+       "Length only",
+       "Fonts only"
+      ],
+      "correct": 1,
+      "explanation": "Quality review catches mistakes."
+     },
+     {
+      "pos": 3,
+      "q": "Which earns the Specialist Hacker certificate?",
+      "options": [
+       "Buying the course",
+       "Completing lessons, quizzes and the approved project",
+       "Only the CTF",
+       "Only watching videos"
+      ],
+      "correct": 1,
+      "explanation": "All requirements must be completed and approved."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "red-team-hacker",
+  "level": 3,
+  "title": "Red Team Hacker",
+  "rank_title": "Master Hacker",
+  "track_name": "Principal Hacker Track",
+  "price_pkr": 14300,
+  "tagline": "Advanced red-team methodology, projects and supervised internship.",
+  "description": "Advanced cybersecurity training covering red-team methodology, advanced security assessments, authorized projects, portfolio development and supervised internship progression.",
+  "schedule": "Self-paced training (about 9 weeks), then authorized projects and a supervised internship.",
+  "audience": "Students with web and network penetration testing skills who want expert-level experience.",
+  "requirements": [
+   "Hacker Essentials and Offensive Hacker skills",
+   "Comfortable with Linux, networking and Burp Suite",
+   "A laptop with 16 GB RAM recommended for labs"
+  ],
+  "outcomes": [
+   "Plan red team engagements with rules of engagement",
+   "Simulate Active Directory attacks in labs and recommend defenses",
+   "Assess APIs, mobile apps and cloud configurations",
+   "Understand detection and blue-team visibility",
+   "Practice responsible bug bounty methodology",
+   "Build a professional portfolio and progress to a supervised internship"
+  ],
+  "tools": [
+   "Kali Linux",
+   "Burp Suite",
+   "BloodHound",
+   "Metasploit",
+   "AWS / Azure labs",
+   "HackerOne / Bugcrowd"
+  ],
+  "has_projects": true,
+  "has_internship": true,
+  "projects": [
+   {
+    "title": "Authorized Assessment Project",
+    "brief": "A supervised assessment of an authorized target with a complete findings report.",
+    "instructions": "Your target and scope are assigned by HACKER KPK. Never test anything outside the written scope. Submit your report and evidence.",
+    "unlock": "enrolled",
+    "pos": 1
+   },
+   {
+    "title": "Capstone Project",
+    "brief": "A final project combining everything, with a report and presentation.",
+    "instructions": "Complete the capstone scenario assigned in your portal. Submit your report, presentation slides and a short video or link.",
+    "unlock": "training_completed",
+    "pos": 2
+   }
+  ],
+  "modules": [
+   {
+    "pos": 1,
+    "title": "Red Team Fundamentals",
+    "description": "How red team operations differ from penetration tests and how they are planned.",
+    "objectives": [
+     "Compare red teaming and penetration testing",
+     "Plan an engagement",
+     "Write rules of engagement"
+    ],
+    "lab_title": "Rules of engagement",
+    "lab_instructions": "Write a complete rules-of-engagement document for a fictional company scenario provided in the lab sheet.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Red team versus penetration testing",
+      "summary": "Objectives, stealth and adversary emulation."
+     },
+     {
+      "pos": 2,
+      "title": "Engagement planning",
+      "summary": "Threat models, objectives and timelines."
+     },
+     {
+      "pos": 3,
+      "title": "Rules of engagement",
+      "summary": "Legal approval, limits, emergency contacts and deconfliction."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "A red team engagement mainly tests:",
+      "options": [
+       "Only web apps",
+       "An organization's ability to detect and respond to realistic adversaries",
+       "Printer settings",
+       "Website speed"
+      ],
+      "correct": 1,
+      "explanation": "Red teams emulate adversaries end to end."
+     },
+     {
+      "pos": 2,
+      "q": "Rules of engagement must include:",
+      "options": [
+       "Attacker nicknames",
+       "Scope, limits and emergency contacts",
+       "Exploit code",
+       "Social media posts"
+      ],
+      "correct": 1,
+      "explanation": "RoE keep operations safe and legal."
+     },
+     {
+      "pos": 3,
+      "q": "Purple teaming means:",
+      "options": [
+       "Red and blue teams working together to improve detection",
+       "Painting servers",
+       "Only attacking",
+       "Only defending"
+      ],
+      "correct": 0,
+      "explanation": "Purple teams share findings in real time."
+     }
+    ]
+   },
+   {
+    "pos": 2,
+    "title": "Advanced Active Directory Security",
+    "description": "Simulate realistic AD attack paths in a lab and design the defenses.",
+    "objectives": [
+     "Analyse AD architecture for attack paths",
+     "Simulate attacks in a lab",
+     "Implement defensive controls"
+    ],
+    "lab_title": "Attack path analysis",
+    "lab_instructions": "Use BloodHound on your AD lab, identify one path to Domain Admin and propose controls that break it.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Active Directory architecture",
+      "summary": "Trusts, delegation and privileged groups."
+     },
+     {
+      "pos": 2,
+      "title": "Lab-based attack simulations",
+      "summary": "Kerberoasting and credential attacks in a lab."
+     },
+     {
+      "pos": 3,
+      "title": "Defensive controls",
+      "summary": "Tiering, LAPS, monitoring and hardening."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "BloodHound is used to:",
+      "options": [
+       "Crack Wi-Fi",
+       "Visualize Active Directory attack paths",
+       "Scan websites",
+       "Write reports"
+      ],
+      "correct": 1,
+      "explanation": "It graphs AD relationships."
+     },
+     {
+      "pos": 2,
+      "q": "Kerberoasting targets:",
+      "options": [
+       "Service account tickets",
+       "Web cookies",
+       "Wi-Fi handshakes",
+       "DNS records"
+      ],
+      "correct": 0,
+      "explanation": "Service tickets can be cracked offline if passwords are weak."
+     },
+     {
+      "pos": 3,
+      "q": "LAPS helps by:",
+      "options": [
+       "Sharing one admin password",
+       "Giving each machine a unique local admin password",
+       "Disabling Kerberos",
+       "Removing logs"
+      ],
+      "correct": 1,
+      "explanation": "Unique passwords stop lateral reuse."
+     }
+    ]
+   },
+   {
+    "pos": 3,
+    "title": "Post-Exploitation Concepts",
+    "description": "What happens after initial access, and how defenders detect it.",
+    "objectives": [
+     "Explain post-exploitation objectives",
+     "Describe lateral movement concepts",
+     "Map activity to detections"
+    ],
+    "lab_title": "Detection mapping",
+    "lab_instructions": "Map three post-exploitation techniques to MITRE ATT&CK and to the logs that would detect them.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Security assessment",
+      "summary": "Post-access objectives and staying within scope."
+     },
+     {
+      "pos": 2,
+      "title": "Lateral movement concepts",
+      "summary": "Credential reuse and remote execution concepts."
+     },
+     {
+      "pos": 3,
+      "title": "Detection and defense",
+      "summary": "Logging, segmentation and response."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "MITRE ATT&CK is:",
+      "options": [
+       "An antivirus",
+       "A knowledge base of adversary tactics and techniques",
+       "A firewall",
+       "A programming language"
+      ],
+      "correct": 1,
+      "explanation": "ATT&CK catalogues real adversary behaviour."
+     },
+     {
+      "pos": 2,
+      "q": "Network segmentation helps by:",
+      "options": [
+       "Speeding up Wi-Fi",
+       "Limiting lateral movement",
+       "Removing passwords",
+       "Disabling backups"
+      ],
+      "correct": 1,
+      "explanation": "Segments contain compromises."
+     },
+     {
+      "pos": 3,
+      "q": "During an engagement, data you access should be:",
+      "options": [
+       "Shared publicly",
+       "Handled per the rules of engagement and kept confidential",
+       "Sold",
+       "Deleted from the client"
+      ],
+      "correct": 1,
+      "explanation": "Confidentiality is mandatory."
+     }
+    ]
+   },
+   {
+    "pos": 4,
+    "title": "API and Mobile Security",
+    "description": "Assess the APIs and mobile apps people use every day.",
+    "objectives": [
+     "Test REST APIs against the OWASP API Top 10",
+     "Assess mobile application security",
+     "Identify authentication weaknesses"
+    ],
+    "lab_title": "API assessment",
+    "lab_instructions": "Test the lab API for broken object-level authorization and rate limiting. Report your findings.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "API testing",
+      "summary": "Endpoints, BOLA, rate limits and data exposure."
+     },
+     {
+      "pos": 2,
+      "title": "Mobile application security",
+      "summary": "Android app structure and traffic interception."
+     },
+     {
+      "pos": 3,
+      "title": "Authentication weaknesses",
+      "summary": "Tokens, JWTs and session handling."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "BOLA in APIs is similar to:",
+      "options": [
+       "XSS",
+       "IDOR",
+       "SSRF",
+       "CSRF"
+      ],
+      "correct": 1,
+      "explanation": "Broken object-level authorization is the API form of IDOR."
+     },
+     {
+      "pos": 2,
+      "q": "A JWT should be:",
+      "options": [
+       "Unsigned",
+       "Signed and validated on the server",
+       "Stored in the URL",
+       "Never expire"
+      ],
+      "correct": 1,
+      "explanation": "Servers must verify signature and expiry."
+     },
+     {
+      "pos": 3,
+      "q": "Missing rate limiting on login APIs allows:",
+      "options": [
+       "Faster logins",
+       "Brute-force attacks",
+       "Better UX",
+       "Encryption"
+      ],
+      "correct": 1,
+      "explanation": "Unlimited attempts enable guessing."
+     }
+    ]
+   },
+   {
+    "pos": 5,
+    "title": "Cloud Security",
+    "description": "Find and fix the cloud misconfigurations that expose data.",
+    "objectives": [
+     "Explain AWS and Azure security basics",
+     "Identify common misconfigurations",
+     "Recommend cloud hardening"
+    ],
+    "lab_title": "Cloud misconfiguration review",
+    "lab_instructions": "Review the provided cloud configuration files, find three misconfigurations and write the fixes.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "AWS security",
+      "summary": "IAM, S3 buckets and security groups."
+     },
+     {
+      "pos": 2,
+      "title": "Azure security",
+      "summary": "Entra ID, storage accounts and RBAC."
+     },
+     {
+      "pos": 3,
+      "title": "Misconfiguration assessment",
+      "summary": "Public storage, exposed keys and logging gaps."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "A common cause of cloud data leaks is:",
+      "options": [
+       "Strong IAM",
+       "Publicly accessible storage buckets",
+       "MFA",
+       "Encryption"
+      ],
+      "correct": 1,
+      "explanation": "Public buckets are a frequent leak source."
+     },
+     {
+      "pos": 2,
+      "q": "In AWS, IAM controls:",
+      "options": [
+       "Billing only",
+       "Who can do what on which resources",
+       "Server speed",
+       "Domain names"
+      ],
+      "correct": 1,
+      "explanation": "Identity and Access Management."
+     },
+     {
+      "pos": 3,
+      "q": "Access keys committed to GitHub should be:",
+      "options": [
+       "Ignored",
+       "Revoked and rotated immediately",
+       "Shared",
+       "Renamed"
+      ],
+      "correct": 1,
+      "explanation": "Exposed keys must be rotated."
+     }
+    ]
+   },
+   {
+    "pos": 6,
+    "title": "Evasion and Detection",
+    "description": "Understand detection from the blue team's point of view to build better defenses.",
+    "objectives": [
+     "Explain how detection works",
+     "Describe defensive monitoring",
+     "Improve blue-team visibility"
+    ],
+    "lab_title": "Write a detection",
+    "lab_instructions": "Write a simple detection rule (e.g. Sigma) for a technique from Module 3 and explain which logs it needs.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Detection concepts",
+      "summary": "Signatures, behaviour and anomalies."
+     },
+     {
+      "pos": 2,
+      "title": "Defensive monitoring",
+      "summary": "EDR, SIEM and log pipelines."
+     },
+     {
+      "pos": 3,
+      "title": "Blue-team visibility",
+      "summary": "Logging gaps and detection engineering."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "A SIEM is used to:",
+      "options": [
+       "Collect and correlate security logs",
+       "Host websites",
+       "Crack passwords",
+       "Write malware"
+      ],
+      "correct": 0,
+      "explanation": "SIEMs centralize and analyse logs."
+     },
+     {
+      "pos": 2,
+      "q": "Behaviour-based detection looks for:",
+      "options": [
+       "Exact file hashes only",
+       "Suspicious actions and patterns",
+       "Website colours",
+       "Open ports only"
+      ],
+      "correct": 1,
+      "explanation": "Behaviour catches unknown threats."
+     },
+     {
+      "pos": 3,
+      "q": "The goal of studying evasion in this course is to:",
+      "options": [
+       "Attack real companies",
+       "Improve detection and defense",
+       "Avoid the law",
+       "Hide malware"
+      ],
+      "correct": 1,
+      "explanation": "We study it to close visibility gaps."
+     }
+    ]
+   },
+   {
+    "pos": 7,
+    "title": "Bug Bounty Methodology",
+    "description": "Hunt bugs legally and responsibly on public programs.",
+    "objectives": [
+     "Choose programs and read scope",
+     "Apply a bug hunting methodology",
+     "Write reports that follow responsible disclosure"
+    ],
+    "lab_title": "Program analysis",
+    "lab_instructions": "Pick a public program, summarize its scope and rules, and outline a testing plan that stays fully in scope.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "HackerOne",
+      "summary": "Programs, scope, reputation and policies."
+     },
+     {
+      "pos": 2,
+      "title": "Bugcrowd",
+      "summary": "Vulnerability rating taxonomy and program rules."
+     },
+     {
+      "pos": 3,
+      "title": "Responsible disclosure",
+      "summary": "Reporting safely and never harming users or data."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Before testing a bug bounty program you must:",
+      "options": [
+       "Test everything",
+       "Read and follow its scope and rules",
+       "Use automated attacks at full speed",
+       "Contact employees"
+      ],
+      "correct": 1,
+      "explanation": "Program rules are your authorization."
+     },
+     {
+      "pos": 2,
+      "q": "Responsible disclosure means:",
+      "options": [
+       "Posting bugs on social media first",
+       "Reporting privately and allowing time to fix",
+       "Selling the bug",
+       "Ignoring it"
+      ],
+      "correct": 1,
+      "explanation": "Private reporting protects users."
+     },
+     {
+      "pos": 3,
+      "q": "A good bug report includes:",
+      "options": [
+       "Only \"your site is hacked\"",
+       "Clear steps to reproduce, impact and evidence",
+       "Threats",
+       "Personal data of users"
+      ],
+      "correct": 1,
+      "explanation": "Reproducible, clear reports get fixed and rewarded."
+     }
+    ]
+   },
+   {
+    "pos": 8,
+    "title": "Authorized Projects and Portfolio",
+    "description": "Complete supervised projects and present your skills professionally.",
+    "objectives": [
+     "Complete supervised projects",
+     "Build a GitHub portfolio",
+     "Prepare a CV and LinkedIn profile"
+    ],
+    "lab_title": "Portfolio build",
+    "lab_instructions": "Publish three lab write-ups (no sensitive data) to GitHub and update your CV and LinkedIn with your HACKER KPK ranks.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Supervised projects",
+      "summary": "Working on authorized targets with mentor review."
+     },
+     {
+      "pos": 2,
+      "title": "GitHub portfolio",
+      "summary": "Write-ups, tools and documentation."
+     },
+     {
+      "pos": 3,
+      "title": "CV and LinkedIn development",
+      "summary": "Presenting skills, certificates and projects."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "Write-ups in a public portfolio must never include:",
+      "options": [
+       "Your methodology",
+       "Client or sensitive data",
+       "Lab machine names",
+       "Lessons learned"
+      ],
+      "correct": 1,
+      "explanation": "Never publish confidential data."
+     },
+     {
+      "pos": 2,
+      "q": "A strong security CV highlights:",
+      "options": [
+       "Only hobbies",
+       "Practical skills, projects and verified certificates",
+       "Long paragraphs",
+       "Unverified claims"
+      ],
+      "correct": 1,
+      "explanation": "Evidence-based skills stand out."
+     },
+     {
+      "pos": 3,
+      "q": "HACKER KPK certificates can be verified by employers using:",
+      "options": [
+       "A phone call only",
+       "The certificate code on the Verify page",
+       "Social media",
+       "Nothing"
+      ],
+      "correct": 1,
+      "explanation": "Each certificate has a public verification code."
+     }
+    ]
+   },
+   {
+    "pos": 9,
+    "title": "Capstone, Assessment and Internship",
+    "description": "The final capstone, examination and progression to a supervised internship.",
+    "objectives": [
+     "Complete the capstone project",
+     "Pass the final examination",
+     "Progress to a supervised internship"
+    ],
+    "lab_title": "Capstone scenario",
+    "lab_instructions": "Complete the capstone scenario assigned in your portal and submit it as the Capstone Project.",
+    "lessons": [
+     {
+      "pos": 1,
+      "title": "Final capstone",
+      "summary": "An end-to-end scenario with report and presentation."
+     },
+     {
+      "pos": 2,
+      "title": "Final examination",
+      "summary": "Practical and written assessment."
+     },
+     {
+      "pos": 3,
+      "title": "Supervised internship progression",
+      "summary": "How internships are approved, supervised and completed."
+     }
+    ],
+    "quiz": [
+     {
+      "pos": 1,
+      "q": "The internship unlocks when:",
+      "options": [
+       "You pay",
+       "Your training and required projects are completed and approved",
+       "You ask on social media",
+       "You finish one module"
+      ],
+      "correct": 1,
+      "explanation": "Progression is milestone-based and approved by HACKER KPK."
+     },
+     {
+      "pos": 2,
+      "q": "The capstone report should include:",
+      "options": [
+       "Only screenshots",
+       "Scope, method, findings, risk and remediation",
+       "Jokes",
+       "Nothing technical"
+      ],
+      "correct": 1,
+      "explanation": "A full professional report."
+     },
+     {
+      "pos": 3,
+      "q": "The Master Hacker rank is awarded after:",
+      "options": [
+       "Enrollment",
+       "Verified completion of training requirements and admin approval",
+       "Watching one video",
+       "A payment"
+      ],
+      "correct": 1,
+      "explanation": "Ranks are earned, never bought."
+     }
+    ]
+   }
+  ]
+ }
+]
