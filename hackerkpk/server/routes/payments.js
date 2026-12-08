@@ -4,6 +4,12 @@ import { Course, Enrollment, PaymentRequest, Setting } from '../models/index.js'
 import { requireAuth, validId } from '../middleware/auth.js';
 
 const r = Router();
+const livePaymentsEnabled = (_req, res, next) => {
+  if (process.env.PAYMENTS_LIVE_ENABLED !== 'true') {
+    return res.status(503).json({ error: 'Payments are coming soon. Please check back after merchant onboarding is complete.' });
+  }
+  next();
+};
 
 // ---------- helpers ----------
 const stripe = () => {
@@ -38,7 +44,7 @@ async function loadCourseForUser(req, res) {
 
 // ---------- PayPal ----------
 // Price is always read from the database, never from the browser.
-r.post('/paypal/create-order', requireAuth, validId('courseId'), async (req, res) => {
+r.post('/paypal/create-order', livePaymentsEnabled, requireAuth, validId('courseId'), async (req, res) => {
   try {
     const course = await loadCourseForUser(req, res);
     if (!course) return;
@@ -65,7 +71,7 @@ r.post('/paypal/create-order', requireAuth, validId('courseId'), async (req, res
   }
 });
 
-r.post('/paypal/capture', requireAuth, async (req, res) => {
+r.post('/paypal/capture', livePaymentsEnabled, requireAuth, async (req, res) => {
   try {
     const orderId = req.body?.orderId;
     if (typeof orderId !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(orderId)) return res.status(400).json({ error: 'Bad order' });
@@ -111,7 +117,7 @@ r.post('/paypal/capture', requireAuth, async (req, res) => {
 // An admin checks it in the admin portal (Payments tab) and approves, which unlocks the training.
 const MANUAL_KEY = { jazzcash: ['jazzcashNumber', 'PAY_JAZZCASH_NUMBER'], easypaisa: ['easypaisaNumber', 'PAY_EASYPAISA_NUMBER'], bank: ['bank', 'PAY_BANK_DETAILS'] };
 
-r.post('/manual', requireAuth, validId('courseId'), async (req, res) => {
+r.post('/manual', livePaymentsEnabled, requireAuth, validId('courseId'), async (req, res) => {
   const { method, txnId, senderNumber } = req.body || {};
   const keys = MANUAL_KEY[method];
   const saved = (await Setting.findOne({ key: 'payments' }))?.value || {};
@@ -136,7 +142,7 @@ r.get('/manual/mine', requireAuth, async (req, res) => {
 });
 
 // ---------- Stripe ----------
-r.post('/checkout', requireAuth, validId('courseId'), async (req, res) => {
+r.post('/checkout', livePaymentsEnabled, requireAuth, validId('courseId'), async (req, res) => {
   try {
     const course = await loadCourseForUser(req, res);
     if (!course) return;
