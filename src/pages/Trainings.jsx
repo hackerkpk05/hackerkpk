@@ -1,0 +1,166 @@
+import { useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { sb, rpc, invoke, q } from '../lib/supabase';
+import { getSettings, getTrainings, paypalStatus, usdFor } from '../lib/data';
+import { useAuth } from '../lib/auth';
+import { pkr, lvl, useLoad } from '../lib/util';
+import { LevelTag, Loadable, PageHead, ErrorBox, BackLink, Spinner } from '../components/ui';
+
+export function TrainingCard({ t, enrolled }) {
+  return (
+    <div className="card tilt tcard">
+      <span className="bigno">0{t.level}</span>
+      <LevelTag t={t} small />
+      <h3>{t.title}</h3>
+      <p>{t.description}</p>
+      <div className="price">{pkr(t.price_pkr)}</div>
+      <div className="mini">Earns the <b>{t.rank_title}</b> rank</div>
+      <ul>
+        <li>{t.level === 3 ? '9' : '12'} modules · lessons, labs & quizzes</li>
+        {t.has_projects && <li>Reviewed practical project{t.level === 3 ? 's' : ''}</li>}
+        {t.has_internship && <li>Supervised internship progression</li>}
+        <li>Verifiable certificate</li>
+      </ul>
+      <div className="actions">
+        <Link className="btn sm" to={`/trainings/${t.slug}`}>View syllabus</Link>
+        {enrolled && <Link className="btn ghost sm" to={`/portal/learn/${t.slug}`}>Continue</Link>}
+      </div>
+    </div>
+  );
+}
+
+export function Trainings() {
+  const st = useLoad(() => getTrainings(), []);
+  return (
+    <>
+      <PageHead kicker="TRAININGS" title="Choose your level" sub="Three trainings, one professional path. Every syllabus is fully visible before you enroll." />
+      <section className="block" style={{ paddingTop: 20 }}>
+        <div className="container">
+          <Loadable state={st} label="Loading trainings">{(list) => <div className="grid g3">{list.map((t) => <TrainingCard key={t.id} t={t} />)}</div>}</Loadable>
+          <div className="card flat mt">
+            <h3>Which level is right for me?</h3>
+            <p><b>Level 01 Hacker Essentials</b> is for complete beginners. <b>Level 02 Offensive Hacker</b> is for students who know Linux and networking basics. <b>Level 03 Red Team Hacker</b> is for students who can already perform web and network assessments. Not sure? <Link className="link" to="/contact">Ask us</Link>.</p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function BuyBox({ t }) {
+  const { user } = useAuth();
+  const loc = useLocation();
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const st = useLoad(async () => {
+    const [settings, pp, enr] = await Promise.all([
+      getSettings(), paypalStatus(),
+      user ? q(sb.from('enrollments').select('status').eq('user_id', user.id).eq('training_id', t.id).maybeSingle()) : null,
+    ]);
+    return { rate: Number(settings.pkr_per_usd), pp, enr };
+  }, [user?.id, t.id]);
+
+  const pay = async () => {
+    setBusy(true); setErr('');
+    try {
+      const r = await invoke('paypal', { action: 'create', training_id: t.id, origin: window.location.origin });
+      if (!r?.approve_url) throw new Error('PayPal did not return a checkout link.');
+      sessionStorage.setItem('hkpk_pay', JSON.stringify({ order: r.order_id, slug: t.slug }));
+      window.location.assign(r.approve_url);
+    } catch (e) { setErr(e.message); setBusy(false); }
+  };
+
+  return (
+    <div className="card buy sticky">
+      <LevelTag t={t} small />
+      <div className="price">{pkr(t.price_pkr)}</div>
+      <p className="mini">One-time payment · lifetime access to this training</p>
+      {st.loading ? <Spinner label="Checking" /> : st.error ? <ErrorBox error={st.error} onRetry={st.reload} /> : (() => {
+        const { rate, pp, enr } = st.data;
+        const usd = usdFor(t.price_pkr, rate);
+        if (enr && enr.status !== 'revoked') return <><div className="alert ok">You are enrolled{enr.status === 'completed' ? ' and have completed this training' : ''}.</div><Link className="btn block" to={`/portal/learn/${t.slug}`}>Open training</Link></>;
+        return (
+          <>
+            <div className="paymeth">
+              <div><b>PayPal</b><div className="mini">Charged in USD: <b className="mono">${usd}</b> (rate PKR {rate} = $1)</div></div>
+              {pp.configured ? <span className="pill">{pp.mode === 'live' ? 'Secure' : 'Test mode'}</span> : <span className="pill soon">Setup pending</span>}
+            </div>
+            <div className="paymeth disabled"><b>JazzCash</b><span className="pill soon">COMING SOON</span></div>
+            <div className="paymeth disabled"><b>Easypaisa</b><span className="pill soon">COMING SOON</span></div>
+            <ErrorBox error={err} />
+            {!user ? (
+              <Link className="btn block mt" to={`/login?next=${encodeURIComponent(loc.pathname)}`}>Log in to enroll</Link>
+            ) : pp.configured ? (
+              <button className="btn block mt" onClick={pay} disabled={busy}>{busy ? 'Opening PayPal…' : `Pay $${usd} with PayPal`}</button>
+            ) : (
+              <div className="alert warn mt">Online payment is being set up. Please <Link className="link" to="/contact">contact us</Link> to enroll.</div>
+            )}
+            {pp.configured && pp.mode !== 'live' && <p className="mini mt">PayPal is in sandbox (test) mode. No real money is charged.</p>}
+            <p className="mini mt">You are enrolled automatically only after PayPal confirms the payment on our server.</p>
+          </>
+        );
+      })()}
+    </div>
+  );
+}
+
+export function TrainingDetail() {
+  const { slug } = useParams();
+  const st = useLoad(() => rpc('training_outline', { p_slug: slug }), [slug]);
+  return (
+    <section className="block" style={{ paddingTop: 34 }}>
+      <div className="container">
+        <BackLink to="/trainings">All trainings</BackLink>
+        <Loadable state={st} label="Loading syllabus">{(d) => {
+          if (!d) return <div className="empty"><h4>Training not found</h4><Link className="link" to="/trainings">See all trainings</Link></div>;
+          const t = d.training;
+          const lessons = d.modules.reduce((a, m) => a + m.lessons.length, 0);
+          return (
+            <div className="two">
+              <div>
+                <LevelTag t={t} />
+                <h1 className="title">{t.title}</h1>
+                <p className="sub">{t.description}</p>
+                <div className="stats">
+                  <div className="card stat flat"><b>{d.modules.length}</b><span>Modules</span></div>
+                  <div className="card stat flat"><b>{lessons}</b><span>Lessons</span></div>
+                  <div className="card stat flat"><b>{d.modules.length}</b><span>Labs & quizzes</span></div>
+                  <div className="card stat flat"><b>{d.projects.length}</b><span>Projects</span></div>
+                </div>
+                <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px,1fr))' }}>
+                  <div className="card flat"><h3>You will learn to</h3><ul className="list-check mt">{t.outcomes.map((o) => <li key={o}>{o}</li>)}</ul></div>
+                  <div className="card flat"><h3>Who it is for</h3><p>{t.audience}</p><h3 className="mt">Requirements</h3><ul className="list-check mt">{t.requirements.map((o) => <li key={o}>{o}</li>)}</ul></div>
+                </div>
+                <div className="card flat mt"><h3>Tools</h3><div className="chips mt">{t.tools.map((x) => <span key={x} className="pill">{x}</span>)}</div><p className="mini mt">{t.schedule}</p></div>
+
+                <h2 className="title mt" style={{ fontSize: '1.5rem', marginTop: 34 }}>Complete syllabus</h2>
+                <p className="mini mb">{lvl(t.level)} · {t.track_name}. Video lessons and downloads are added by our team and unlock after enrollment.</p>
+                {d.modules.map((m) => (
+                  <details key={m.id} className="mod">
+                    <summary><span className="num">{String(m.position).padStart(2, '0')}</span><h4>{m.title}</h4><span className="plus">+</span></summary>
+                    <div className="mod-body">
+                      <p>{m.description}</p>
+                      <p className="mt"><b>Learning objectives</b></p>
+                      <ul>{m.objectives.map((o) => <li key={o}>◆ {o}</li>)}</ul>
+                      <p className="mt"><b>Lessons</b></p>
+                      <ul>{m.lessons.map((l) => <li key={l.id}>▸ {l.title}<span className="mini">— {l.summary}</span></li>)}</ul>
+                      <p className="mt"><b>Practical lab:</b> {m.lab_title}</p>
+                      {m.quiz && <p><b>Quiz:</b> {m.quiz.questions} questions</p>}
+                    </div>
+                  </details>
+                ))}
+                {d.projects.length > 0 && (
+                  <>
+                    <h2 className="title" style={{ fontSize: '1.5rem', marginTop: 30 }}>Projects</h2>
+                    {d.projects.map((p) => <div key={p.id} className="card flat mb"><h3>{p.title}</h3><p>{p.brief}</p><p className="mini mt">{p.unlock_rule === 'training_completed' ? 'Unlocks after all lessons and quizzes are completed.' : 'Available after enrollment.'}</p></div>)}
+                  </>
+                )}
+                {t.has_internship && <div className="card flat"><h3>Supervised internship</h3><p>After your training and projects are completed and approved, you can apply for a supervised internship. Internships are reviewed and approved by HACKER KPK. Completion is only recorded after supervisor approval.</p></div>}
+              </div>
+              <BuyBox t={t} />
+            </div>
+          );
+        }}</Loadable>
+      </div>
+    </section>
+  );
+}
