@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Public values: the URL and publishable key are designed to be used in the browser. Security comes from RLS.
+// Public values: the URL and anon key are designed to be used in the browser (supabase-js 2.45 needs the JWT-style anon key). Security comes from RLS.
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://iikonyvojyoqkefibqlk.supabase.co';
-const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_HWuIglOFj6Vl3pM1if2Xww_-q2kxfYa';
+const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlpa29ueXZvanlvcWtlZmlicWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MzYzNzQsImV4cCI6MjExMjAxMjM3NH0.1c3rVdYiGaZ1wg3zGqGeFF4yOUfmdz06TdeMSqgs-_w';
 
 export const sb = createClient(SUPABASE_URL, KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },

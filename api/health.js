@@ -1,7 +1,7 @@
 // Health check: https://hackerkpk.com/api/health  (never returns secret values)
 export default async function handler(_req, res) {
   const url = process.env.VITE_SUPABASE_URL || 'https://iikonyvojyoqkefibqlk.supabase.co';
-  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_HWuIglOFj6Vl3pM1if2Xww_-q2kxfYa';
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlpa29ueXZvanlvcWtlZmlicWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MzYzNzQsImV4cCI6MjExMjAxMjM3NH0.1c3rVdYiGaZ1wg3zGqGeFF4yOUfmdz06TdeMSqgs-_w';
   const out = { ok: true, time: new Date().toISOString(), checks: {} };
   const check = async (name, fn) => {
     const t = Date.now();
