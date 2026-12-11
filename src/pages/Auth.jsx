@@ -8,16 +8,22 @@ import { ErrorBox, Field, Spinner } from '../components/ui';
 const safeNext = (n) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/portal');
 const GoogleIcon = () => <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>;
 
-function GoogleButton({ label }) {
-  const { signInWithGoogle } = useAuth();
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+const FacebookIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>;
+const GitHubIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17 4.9 18 5.2 18 5.2c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>;
+const PROVIDERS = [['google', 'Google', <GoogleIcon key="g" />], ['facebook', 'Facebook', <FacebookIcon key="f" />], ['github', 'GitHub', <GitHubIcon key="h" />]];
+
+function SocialButtons({ verb }) {
+  const { signInWithProvider } = useAuth();
+  const [err, setErr] = useState(''), [busy, setBusy] = useState('');
   return (
-    <>
-      <button type="button" className="btn ghost google-btn" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { await signInWithGoogle(); } catch (e) { setErr(e.message); setBusy(false); } }}>
-        <GoogleIcon /> {busy ? 'Opening Google…' : label}
-      </button>
+    <div className="social">
+      {PROVIDERS.map(([id, name, icon]) => (
+        <button key={id} type="button" className="btn ghost social-btn" disabled={!!busy} onClick={async () => { setBusy(id); setErr(''); try { await signInWithProvider(id); } catch (e) { setErr(e.message); setBusy(''); } }}>
+          {icon}<span>{busy === id ? `Opening ${name}…` : `${verb} with ${name}`}</span>
+        </button>
+      ))}
       <ErrorBox error={err} />
-    </>
+    </div>
   );
 }
 
@@ -58,7 +64,7 @@ export function Login() {
       <div className="card flat form-card">
         <h1 className="title" style={{ fontSize: '1.8rem' }}>Welcome back</h1>
         <p className="mini mb">Log in to your Student Portal.</p>
-        <GoogleButton label="Continue with Google" />
+        <SocialButtons verb="Continue" />
         <div className="or">OR</div>
         <div className="tabs"><button className={tab === 'email' ? 'on' : ''} onClick={() => setTab('email')}>Email</button><button className={tab === 'phone' ? 'on' : ''} onClick={() => setTab('phone')}>Phone OTP</button></div>
         {tab === 'email' ? (
@@ -80,7 +86,7 @@ export function Login() {
 export function Register() {
   const { user, ready, signUp } = useAuth();
   const [f, setF] = useState({ name: '', email: '', password: '', password2: '', city: '', agree: false });
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(false);
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(false), [tab, setTab] = useState('email');
   const nav = useNavigate();
   if (ready && user && !done) return <Navigate to="/portal" replace />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -108,9 +114,10 @@ export function Register() {
       <div className="card flat form-card">
         <h1 className="title" style={{ fontSize: '1.8rem' }}>Create your account</h1>
         <p className="mini mb">Free account. Explore the syllabus and enroll when you are ready.</p>
-        <GoogleButton label="Sign up with Google" />
+        <SocialButtons verb="Sign up" />
         <div className="or">OR</div>
-        <form onSubmit={submit} noValidate>
+        <div className="tabs"><button type="button" className={tab === 'email' ? 'on' : ''} onClick={() => setTab('email')}>Email</button><button type="button" className={tab === 'phone' ? 'on' : ''} onClick={() => setTab('phone')}>Phone OTP</button></div>
+        {tab === 'phone' ? <><PhoneLogin /><p className="mini mt">A new account is created automatically the first time you verify your number.</p></> : <form onSubmit={submit} noValidate>
           <Field label="Full name (as on your certificate)" id="rn"><input id="rn" value={f.name} onChange={set('name')} maxLength={80} autoComplete="name" /></Field>
           <Field label="Email" id="re"><input id="re" type="email" value={f.email} onChange={set('email')} autoComplete="email" /></Field>
           <Field label="City (optional)" id="rc"><input id="rc" value={f.city} onChange={set('city')} maxLength={60} /></Field>
@@ -122,7 +129,7 @@ export function Register() {
           <ErrorBox error={err} />
           <button className="btn block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
           <p className="mini mt">Already have an account? <Link className="link" to="/login">Log in</Link></p>
-        </form>
+        </form>}
       </div>
     </div></section>
   );

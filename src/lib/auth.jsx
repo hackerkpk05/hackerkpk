@@ -47,6 +47,7 @@ export function AuthProvider({ children }) {
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('This email already has an account. Please log in.');
       return { needsConfirm: !data.session };
     },
+    signInWithProvider: async (provider) => fail((await sb.auth.signInWithOAuth({ provider, options: { redirectTo: origin() + '/auth/callback' } })).error),
     signInWithGoogle: async () => fail((await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: origin() + '/auth/callback' } })).error),
     sendPhoneOtp: async (phone) => fail((await sb.auth.signInWithOtp({ phone })).error),
     verifyPhoneOtp: async (phone, token) => fail((await sb.auth.verifyOtp({ phone, token, type: 'sms' })).error),

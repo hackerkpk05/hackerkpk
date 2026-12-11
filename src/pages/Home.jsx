@@ -6,7 +6,7 @@ import { TrainingCard } from './Trainings';
 import { Loadable } from '../components/ui';
 import { IconCap, IconShield, IconBolt, IconCert, IconNetwork, IconLock } from '../components/Icons';
 
-const LINES = ['$ whoami', '> future ethical hacker', '$ nmap -sV --script=skills you', '> learning: structured. legal. practical.', '$ ./become --hacker-kpk'];
+const LINES = ['$ whoami', '> future hacker', '$ nmap -sV --script=skills you', '> learning: structured. legal. practical.', '$ ./become --hacker-kpk'];
 
 function Typing() {
   const [i, setI] = useState(0), [n, setN] = useState(0);
@@ -42,8 +42,8 @@ function Rain() {
 }
 
 const FEATURES = [
-  [<IconCap key="a" />, 'Structured 3-level path', 'Hacker Essentials → Offensive Hacker → Red Team Hacker. 33 modules with lessons, labs and quizzes.'],
-  [<IconLock key="b" />, 'Legal & ethical first', 'Every practical activity uses isolated labs, authorized targets or explicitly permitted platforms.'],
+  [<IconCap key="a" />, 'Structured 3-level path', 'HACKER 101 → Offensive Hacker → Red Team Hacker. 33 modules with lessons, labs and quizzes.'],
+  [<IconLock key="b" />, 'Always legal', 'Every practical activity uses isolated labs, authorized targets or explicitly permitted platforms.'],
   [<IconBolt key="c" />, 'Learn by doing', 'Practical labs, graded quizzes, XP, streaks and ranks keep you moving every week.'],
   [<IconNetwork key="d" />, 'Real projects', 'Level 02 and 03 include reviewed projects. Level 03 progresses to a supervised internship.'],
   [<IconCert key="e" />, 'Verifiable certificates', 'Each certificate has a unique code that anyone can check on the Verify page.'],
@@ -59,9 +59,9 @@ export default function Home() {
         <Rain />
         <div className="container">
           <div className="stage"><img className="hero-logo" src="/logo.png" alt="HACKER KPK winged skull logo, since 2019" /></div>
-          <span className="badge">SINCE 2019 · KHYBER PAKHTUNKHWA · WORLDWIDE</span>
+          <span className="badge">TRAINING HACKERS · TO KHYBER PAKHTUNKHWA · ALWAYS LEGAL</span>
           <h1>Become <span>Hacker KPK</span></h1>
-          <p className="lead">A professional cybersecurity academy. Learn ethical hacking step by step, from your first Linux command to red-team methodology and a supervised internship.</p>
+          <p className="lead lead-strong">Practical hacking training from Khyber Pakhtunkhwa for Pakistan and the world. Real skills, job-ready labs, and every training under PKR 15,000.</p>
           <div className="cta">
             <Link to="/trainings" className="btn">Explore Trainings</Link>
             <Link to="/register" className="btn ghost">Create Free Account</Link>

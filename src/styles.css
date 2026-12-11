@@ -370,3 +370,69 @@ tbody tr:hover { background: rgba(255,255,255,.025); }
   .reveal { opacity: 1; transform: none; }
   :root { transition: none; }
 }
+
+/* ---------- Typography and wrapping (all screens) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+h1, h2, h3, h4, .lead, .title, .badge, .kicker, .eyebrow { text-wrap: balance; }
+p, li, .mini, .muted { text-wrap: pretty; }
+.hero p.lead.lead-strong { font-weight: 600; color: #e6e9f2; font-size: clamp(1.05rem, 2.6vw, 1.28rem); line-height: 1.55; max-width: 720px; letter-spacing: -.005em; }
+.hero p.lead.lead-strong { text-shadow: 0 1px 18px rgba(0,0,0,.5); }
+
+/* Social login buttons */
+.social { display: grid; gap: 10px; }
+.social-btn { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding-left: 18px; text-align: left; }
+.social-btn svg { flex: none; }
+.social-btn span { flex: 1; text-align: center; margin-right: 30px; }
+
+/* Footer: animated logo, about line, link */
+.foot-logo-wrap { position: relative; display: inline-block; margin-bottom: 12px; }
+.foot-logo-wrap .foot-logo { display: block; height: 84px; margin: 0; animation: footFloat 6s ease-in-out infinite, footGlow 4.5s ease-in-out infinite; transition: transform .35s cubic-bezier(.2,.8,.2,1), filter .35s; }
+.foot-logo-wrap:hover .foot-logo { transform: scale(1.06) rotate(-1deg); filter: drop-shadow(0 0 18px rgba(255,255,255,.45)); animation-play-state: paused; }
+.foot-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%); background-size: 250% 100%; background-position: 150% 0; -webkit-mask: url(/logo.png) center / contain no-repeat; mask: url(/logo.png) center / contain no-repeat; animation: footShine 5.5s ease-in-out infinite; mix-blend-mode: overlay; }
+@keyframes footFloat { 50% { transform: translateY(-5px); } }
+@keyframes footGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,255,255,.12)); } 50% { filter: drop-shadow(0 0 16px rgba(255,255,255,.4)); } }
+@keyframes footShine { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+.foot-about { font-size: 1rem; line-height: 1.6; color: #cfd4e0; font-weight: 500; max-width: 38ch; }
+.foot-link { color: var(--text); font-weight: 600; position: relative; text-decoration: none; transition: color .25s, text-shadow .25s; }
+.foot-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, var(--accent)); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.foot-link:hover, .foot-link:focus-visible { color: #fff; text-shadow: 0 0 14px rgba(255,255,255,.55); }
+.foot-link:hover::after, .foot-link:focus-visible::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .foot-logo-wrap .foot-logo, .foot-shine { animation: none; } }
+
+/* ---------- Mobile polish ---------- */
+@media (max-width: 640px) {
+  html { font-size: 16px; }
+  .container { width: calc(100% - 32px); }
+  .hero { padding-top: 26px; }
+  .hero .badge { display: block; width: fit-content; max-width: 100%; margin: 0 auto; font-size: .62rem; letter-spacing: .1em; line-height: 1.5; padding: 7px 14px; border-radius: 16px; text-align: center; white-space: normal; }
+  .hero h1 { font-size: clamp(2.1rem, 10.5vw, 2.8rem); margin: 16px 0 12px; }
+  .hero p.lead, .hero p.lead.lead-strong { font-size: 1.02rem; line-height: 1.55; padding: 0 2px; margin-bottom: 22px; }
+  .cta { flex-direction: column; align-items: stretch; max-width: 340px; margin: 0 auto; }
+  .cta .btn { width: 100%; justify-content: center; }
+  .trust { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 10px; }
+  .page-head h1, .title { font-size: clamp(1.6rem, 7.4vw, 2rem); }
+  .card { padding: 18px; }
+  .form-card { padding: 20px 18px; }
+  .prose p { font-size: 1rem; line-height: 1.7; text-align: left; }
+  .foot-in { gap: 26px; padding-top: 34px; }
+  .foot-logo-wrap .foot-logo { height: 92px; }
+  .foot-bottom { text-align: center; line-height: 1.8; }
+  .foot-col a { padding: 4px 0; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .btn, button, select, input, textarea { font-size: 16px; }
+  .btn.sm, .btn.xs { font-size: .85rem; }
+}
+
+/* Wallet payments */
+.paymeth-btn { width: 100%; text-align: left; background: transparent; color: var(--text); font: inherit; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.paymeth-btn:hover:not(:disabled) { border-color: var(--line2); background: rgba(255,255,255,.04); transform: translateY(-1px); }
+.paymeth-btn:disabled { opacity: .55; cursor: not-allowed; }
+.paymeth-btn .block { display: block; }
+.steps { padding-left: 20px; display: grid; gap: 14px; }
+.steps li { padding-left: 4px; }
+.wallet-box { display: grid; gap: 10px; margin: 10px 0 6px; padding: 14px; border: 1px dashed var(--line2); border-radius: 12px; background: rgba(255,255,255,.03); }
+.wallet-box > div { display: flex; flex-direction: column; gap: 2px; }
+.wallet-box b { font-size: 1.15rem; }
+.wallet-box .btn { align-self: flex-start; }
+.social-btn { white-space: normal; }

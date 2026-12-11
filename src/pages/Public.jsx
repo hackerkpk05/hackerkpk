@@ -116,16 +116,16 @@ const Info = ({ kicker, title, children }) => (
 
 export const About = () => (
   <Info kicker="ABOUT US" title="About HACKER KPK">
-    <p>HACKER KPK is a cybersecurity education platform founded in 2019 in Khyber Pakhtunkhwa, Pakistan. We teach ethical hacking and practical security skills to students in KPK and learners worldwide.</p>
-    <p>Our three trainings (Hacker Essentials, Offensive Hacker and Red Team Hacker) take a student from complete beginner to advanced red-team methodology, with labs, quizzes, reviewed projects and a supervised internship path.</p>
-    <p>Every certificate we issue is earned, recorded in our system and publicly verifiable.</p>
+    <p>HACKER KPK is a practical hacking training platform founded in 2019 in Khyber Pakhtunkhwa, Pakistan. We teach real, hands-on hacking skills to learners across KPK and Pakistan.</p>
+    <p>Our three trainings (HACKER 101, Offensive Hacker and Red Team Hacker) take students from their first command to advanced red-team practice through labs, quizzes, reviewed projects and an internship path.</p>
+    <p>Every certificate we issue is earned through real work, recorded in our system, and publicly verifiable.</p>
   </Info>
 );
 export const Mission = () => (
   <Info kicker="OUR MISSION" title="Our Mission">
-    <p>Our mission is to make professional cybersecurity education affordable and accessible, so that talent, not money or location, decides who becomes a security professional.</p>
-    <p>We build defenders and ethical hackers who understand attacks deeply and use that knowledge legally: to protect people, organizations and Pakistan's growing digital economy.</p>
-    <p>We keep every training below PKR 15,000 and focus on practical skills employers actually need.</p>
+    <p>Our mission is to make practical hacking training open to everyone across Khyber Pakhtunkhwa and beyond, so passion and talent, not money or location, decide who becomes a real hacker.</p>
+    <p>We make HACKERs KPK who understand real-world attacks deeply and use their skills responsibly, always in scope and with written permission, to strengthen digital systems across Pakistan and worldwide.</p>
+    <p>Every training stays under PKR 15,000 and focuses strictly on the hands-on skills the industry actually needs.</p>
   </Info>
 );
 export const Privacy = () => (

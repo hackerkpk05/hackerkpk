@@ -185,8 +185,8 @@ export function Footer() {
     <footer className="footer">
       <div className="container foot-in">
         <div>
-          <img src="/logo.png" alt="HACKER KPK" className="foot-logo" />
-          <p className="mini">Professional cybersecurity education since 2019. Learn ethical hacking the right way: always legal, always with permission.</p>
+          <div className="foot-logo-wrap"><img src="/logo.png" alt="HACKER KPK" className="foot-logo" /><i className="foot-shine" aria-hidden="true" /></div>
+          <p className="foot-about">The hacker training for anyone across Khyber Pakhtunkhwa, and beyond, ready to learn, build real skills, and never let cost hold them back.</p>
         </div>
         <div className="foot-col"><b>Learn</b><Link to="/trainings">Trainings</Link><Link to="/projects">Projects</Link><Link to="/portal">Student Portal</Link><Link to="/verify">Verify Certificate</Link></div>
         <div className="foot-col"><b>Company</b><Link to="/about">About Us</Link><Link to="/mission">Our Mission</Link><Link to="/hackers">Hackers</Link><Link to="/contact">Contact Us</Link></div>
@@ -197,7 +197,7 @@ export function Footer() {
           </select>
         </div>
       </div>
-      <div className="container foot-bottom mini">© {new Date().getFullYear()} HACKER KPK · Khyber Pakhtunkhwa, Pakistan · hackerkpk.com</div>
+      <div className="container foot-bottom mini">© {Math.max(2027, new Date().getFullYear())} HACKER KPK · Khyber Pakhtunkhwa, Pakistan · <a className="foot-link" href="https://hackerkpk.com">hackerkpk.com</a></div>
     </footer>
   );
 }

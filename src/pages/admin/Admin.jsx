@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
-import { sb, q, rpc } from '../../lib/supabase';
+import { sb, q, rpc, signedUrl } from '../../lib/supabase';
 import { clearSettingsCache, getTrainings, paypalStatus } from '../../lib/data';
 import { useLoad, pkr, bytes, dateTime, date, lvl } from '../../lib/util';
 import { Loadable, Status, Empty, ErrorBox, Field, Modal, Pager, useToast, Progress } from '../../components/ui';
@@ -92,11 +92,26 @@ function Students() {
   );
 }
 
+function WalletActions({ p, onDone }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const proof = async () => { try { window.open(await signedUrl('submissions', p.proof_path, 120), '_blank', 'noopener'); } catch (e) { toast(e.message, 'bad'); } };
+  const act = async (approve) => {
+    let note = '';
+    if (approve) { if (!confirm(`Confirm that PKR ${p.amount_pkr} with TID ${p.txn_ref} arrived in your ${p.provider} account? This unlocks the training.`)) return; }
+    else { note = prompt('Reason shown to the student (e.g. amount not received, wrong TID):') || ''; if (!note.trim()) return; }
+    setBusy(true);
+    try { await rpc('admin_review_wallet_payment', { p_payment: p.id, p_approve: approve, p_note: note }); toast(approve ? 'Approved, training unlocked' : 'Rejected, student notified'); onDone(); } catch (e) { toast(e.message, 'bad'); }
+    setBusy(false);
+  };
+  return <div className="row">{p.proof_path && <button className="btn xs ghost" onClick={proof}>Screenshot</button>}<button className="btn xs" disabled={busy} onClick={() => act(true)}>Approve</button><button className="btn xs danger" disabled={busy} onClick={() => act(false)}>Reject</button></div>;
+}
+
 function Payments() {
   const toast = useToast();
   const [status, setStatus] = useState(''), [page, setPage] = useState(0); const size = 30;
   const st = useLoad(async () => {
-    let qy = sb.from('payments').select('id, user_id, provider, status, amount_pkr, amount, currency, provider_order_id, provider_capture_id, payer_email, failure_reason, created_at, trainings(title, level)', { count: 'exact' }).order('created_at', { ascending: false }).range(page * size, page * size + size - 1);
+    let qy = sb.from('payments').select('id, user_id, provider, status, amount_pkr, amount, currency, provider_order_id, provider_capture_id, payer_email, failure_reason, created_at, txn_ref, sender_phone, proof_path, review_note, trainings(title, level)', { count: 'exact' }).order('created_at', { ascending: false }).range(page * size, page * size + size - 1);
     if (status) qy = qy.eq('status', status);
     const { data, count, error } = await qy; if (error) throw error;
     const ids = [...new Set(data.map((p) => p.user_id))];
@@ -111,11 +126,11 @@ function Payments() {
       <div className="tabs">{['', 'completed', 'pending', 'created', 'failed', 'cancelled', 'refunded'].map((s) => <button key={s} className={status === s ? 'on' : ''} onClick={() => { setStatus(s); setPage(0); }}>{s || 'All'}</button>)}</div>
       <Loadable state={st}>{(d) => d.rows.length === 0 ? <Empty title="No payments" /> : (
         <>
-          <div className="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Training</th><th>Amount</th><th>Status</th><th>PayPal IDs</th><th /></tr></thead><tbody>
+          <div className="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Training</th><th>Amount</th><th>Status</th><th>Payment IDs</th><th /></tr></thead><tbody>
             {d.rows.map((p) => <tr key={p.id}><td className="mini">{dateTime(p.created_at)}</td><td>{d.who[p.user_id]?.full_name}<div className="mini">{d.who[p.user_id]?.email}</div></td><td>{lvl(p.trainings.level)} {p.trainings.title}</td>
               <td className="mono">{p.currency} {p.amount}<div className="mini">{pkr(p.amount_pkr)}</div></td><td><Status s={p.status} />{p.failure_reason && <div className="mini">{p.failure_reason}</div>}</td>
-              <td className="mono mini">{p.provider_order_id}<br />{p.provider_capture_id}</td>
-              <td>{p.status === 'completed' && <button className="btn xs danger" onClick={() => mark(p, 'refunded')}>Refunded</button>}{['created', 'pending'].includes(p.status) && <button className="btn xs ghost" onClick={() => mark(p, 'cancelled')}>Cancel</button>}</td></tr>)}
+              <td className="mono mini">{p.provider}<br />{p.txn_ref ? <>TID {p.txn_ref}<br />from {p.sender_phone}</> : <>{p.provider_order_id}<br />{p.provider_capture_id}</>}</td>
+              <td>{p.status === 'pending' && p.txn_ref && <WalletActions p={p} onDone={st.reload} />}{p.status === 'completed' && <button className="btn xs danger" onClick={() => mark(p, 'refunded')}>Refunded</button>}{['created', 'pending'].includes(p.status) && <button className="btn xs ghost" onClick={() => mark(p, 'cancelled')}>Cancel</button>}</td></tr>)}
           </tbody></table></div>
           <Pager page={page} total={d.count} size={size} onPage={setPage} />
         </>
@@ -238,7 +253,18 @@ function Settings() {
             {['facebook', 'instagram', 'youtube', 'linkedin', 'whatsapp'].map((k) => <Field key={k} label={k} id={'so-' + k}><input id={'so-' + k} placeholder="https://" value={v('s_' + k, social[k] || '')} onChange={(e) => setVals({ ...vals, ['s_' + k]: e.target.value })} /></Field>)}
             <button className="btn sm" onClick={() => save('social', Object.fromEntries(['facebook', 'instagram', 'youtube', 'linkedin', 'whatsapp'].map((k) => [k, v('s_' + k, social[k] || '').trim()]).filter(([, x]) => /^https:\/\//.test(x))))}>Save social links</button>
           </div>
-          <div className="card flat"><h3>Payment gateways</h3><p>PayPal credentials are stored as Supabase Edge Function secrets (never in the website code). JazzCash and Easypaisa show as <b>Coming Soon</b> until merchant accounts are approved.</p></div>
+          <div className="card flat">
+            <h3>JazzCash and Easypaisa accounts</h3>
+            <p className="mini">Students send money here and submit the transaction ID; you approve it on the Payments page. Turn a method off to show "Coming soon".</p>
+            {['jazzcash', 'easypaisa'].map((id) => { const w = (get('wallets') || {})[id] || {}; const k = (f) => `w_${id}_${f}`; return (
+              <div key={id} className="mt"><b>{id === 'jazzcash' ? 'JazzCash' : 'Easypaisa'}</b>
+                <div className="row"><Field label="Account title" id={k('n')}><input id={k('n')} value={v(k('n'), w.name || '')} onChange={(e) => setVals({ ...vals, [k('n')]: e.target.value })} /></Field>
+                  <Field label="Mobile number" id={k('m')}><input id={k('m')} inputMode="tel" value={v(k('m'), w.number || '')} onChange={(e) => setVals({ ...vals, [k('m')]: e.target.value })} /></Field></div>
+                <label className="check"><input type="checkbox" checked={v(k('e'), w.enabled !== false)} onChange={(e) => setVals({ ...vals, [k('e')]: e.target.checked })} /> Accept this method</label>
+              </div>); })}
+            <button className="btn sm mt" onClick={() => { const cur = get('wallets') || {}; const out = {}; for (const id of ['jazzcash', 'easypaisa']) { const w = cur[id] || {}; const num = String(v(`w_${id}_m`, w.number || '')).replace(/[^0-9]/g, ''); if (num && !/^03\d{9}$/.test(num)) return toast('Enter the number like 03295848605', 'bad'); out[id] = { enabled: !!v(`w_${id}_e`, w.enabled !== false), number: num, name: String(v(`w_${id}_n`, w.name || '')).trim() }; } save('wallets', out); }}>Save accounts</button>
+          </div>
+          <div className="card flat"><h3>Payment gateways</h3><p>PayPal credentials are stored as Supabase Edge Function secrets (never in the website code). For automatic JazzCash/Easypaisa checkout you need a business merchant account (not yet connected). Until then use the manual accounts above. Notes: merchant accounts are approved.</p></div>
         </div>
       );
     }}</Loadable>

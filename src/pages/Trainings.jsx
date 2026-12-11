@@ -5,6 +5,7 @@ import { getSettings, getTrainings, paypalStatus, usdFor } from '../lib/data';
 import { useAuth } from '../lib/auth';
 import { pkr, lvl, useLoad } from '../lib/util';
 import { LevelTag, Loadable, PageHead, ErrorBox, BackLink, Spinner } from '../components/ui';
+import { WalletPay, WALLET_NAMES } from '../components/WalletPay';
 
 export function TrainingCard({ t, enrolled }) {
   return (
@@ -39,7 +40,7 @@ export function Trainings() {
           <Loadable state={st} label="Loading trainings">{(list) => <div className="grid g3">{list.map((t) => <TrainingCard key={t.id} t={t} />)}</div>}</Loadable>
           <div className="card flat mt">
             <h3>Which level is right for me?</h3>
-            <p><b>Level 01 Hacker Essentials</b> is for complete beginners. <b>Level 02 Offensive Hacker</b> is for students who know Linux and networking basics. <b>Level 03 Red Team Hacker</b> is for students who can already perform web and network assessments. Not sure? <Link className="link" to="/contact">Ask us</Link>.</p>
+            <p><b>Level 01 HACKER 101</b> is for complete beginners. <b>Level 02 Offensive Hacker</b> is for students who know Linux and networking basics. <b>Level 03 Red Team Hacker</b> is for students who can already perform web and network assessments. Not sure? <Link className="link" to="/contact">Ask us</Link>.</p>
           </div>
         </div>
       </section>
@@ -50,13 +51,14 @@ export function Trainings() {
 function BuyBox({ t }) {
   const { user } = useAuth();
   const loc = useLocation();
-  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [wallet, setWallet] = useState(null);
   const st = useLoad(async () => {
-    const [settings, pp, enr] = await Promise.all([
+    const [settings, pp, enr, pend] = await Promise.all([
       getSettings(), paypalStatus(),
       user ? q(sb.from('enrollments').select('status').eq('user_id', user.id).eq('training_id', t.id).maybeSingle()) : null,
+      user ? q(sb.from('payments').select('provider, txn_ref').eq('user_id', user.id).eq('training_id', t.id).eq('status', 'pending').in('provider', ['jazzcash', 'easypaisa']).maybeSingle()) : null,
     ]);
-    return { rate: Number(settings.pkr_per_usd), pp, enr };
+    return { rate: Number(settings.pkr_per_usd), pp, enr, pend, wallets: settings.wallets || {} };
   }, [user?.id, t.id]);
 
   const pay = async () => {
@@ -75,7 +77,7 @@ function BuyBox({ t }) {
       <div className="price">{pkr(t.price_pkr)}</div>
       <p className="mini">One-time payment · lifetime access to this training</p>
       {st.loading ? <Spinner label="Checking" /> : st.error ? <ErrorBox error={st.error} onRetry={st.reload} /> : (() => {
-        const { rate, pp, enr } = st.data;
+        const { rate, pp, enr, pend, wallets } = st.data;
         const usd = usdFor(t.price_pkr, rate);
         if (enr && enr.status !== 'revoked') return <><div className="alert ok">You are enrolled{enr.status === 'completed' ? ' and have completed this training' : ''}.</div><Link className="btn block" to={`/portal/learn/${t.slug}`}>Open training</Link></>;
         return (
@@ -84,18 +86,27 @@ function BuyBox({ t }) {
               <div><b>PayPal</b><div className="mini">Charged in USD: <b className="mono">${usd}</b> (rate PKR {rate} = $1)</div></div>
               {pp.configured ? <span className="pill">{pp.mode === 'live' ? 'Secure' : 'Test mode'}</span> : <span className="pill soon">Setup pending</span>}
             </div>
-            <div className="paymeth disabled"><b>JazzCash</b><span className="pill soon">COMING SOON</span></div>
-            <div className="paymeth disabled"><b>Easypaisa</b><span className="pill soon">COMING SOON</span></div>
+            {['jazzcash', 'easypaisa'].map((id) => {
+              const w = wallets[id];
+              return w?.enabled && w.number ? (
+                <button key={id} type="button" className="paymeth paymeth-btn" disabled={!user || !!pend} onClick={() => setWallet(id)}>
+                  <span><b>{WALLET_NAMES[id]}</b><span className="mini block">Send {pkr(t.price_pkr)} · verified by our team</span></span>
+                  <span className="pill">{user ? 'Pay now' : 'Log in first'}</span>
+                </button>
+              ) : <div key={id} className="paymeth disabled"><b>{WALLET_NAMES[id]}</b><span className="pill soon">COMING SOON</span></div>;
+            })}
+            {pend && <div className="alert warn mt">Your {WALLET_NAMES[pend.provider]} payment (TID {pend.txn_ref}) is waiting for verification. We will unlock your training and notify you.</div>}
             <ErrorBox error={err} />
             {!user ? (
               <Link className="btn block mt" to={`/login?next=${encodeURIComponent(loc.pathname)}`}>Log in to enroll</Link>
             ) : pp.configured ? (
               <button className="btn block mt" onClick={pay} disabled={busy}>{busy ? 'Opening PayPal…' : `Pay $${usd} with PayPal`}</button>
-            ) : (
+            ) : ['jazzcash', 'easypaisa'].some((id) => wallets[id]?.enabled && wallets[id]?.number) ? null : (
               <div className="alert warn mt">Online payment is being set up. Please <Link className="link" to="/contact">contact us</Link> to enroll.</div>
             )}
             {pp.configured && pp.mode !== 'live' && <p className="mini mt">PayPal is in sandbox (test) mode. No real money is charged.</p>}
-            <p className="mini mt">You are enrolled automatically only after PayPal confirms the payment on our server.</p>
+            <p className="mini mt">PayPal enrolls you automatically once it confirms the payment on our server. JazzCash and Easypaisa unlock after our team verifies your transaction.</p>
+            {wallet && <WalletPay open provider={wallet} wallet={wallets[wallet]} training={t} user={user} onClose={() => setWallet(null)} onDone={st.reload} />}
           </>
         );
       })()}
