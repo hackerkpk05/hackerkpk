@@ -104,7 +104,7 @@ export function Preloader() {
     <div className={'preloader' + (state === 'leave' ? ' leave' : '')} aria-hidden="true">
       <div className="pl-logo"><img src="/logo.png" alt="" /><i className="pl-scan" /></div>
       <div className="pl-bar"><i /></div>
-      <p className="pl-text">INITIALIZING HACKER KPK<span>_</span></p>
+      <p className="pl-text">BECOME HACKER KPK<span>_</span></p>
     </div>
   );
 }
@@ -116,6 +116,8 @@ export function Navbar() {
   const { user, profile, isAdmin, logout } = useAuth();
   const { mode, setMode } = useTheme();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   const [more, setMore] = useState(false);
   const [acct, setAcct] = useState(false);
   const nav = useNavigate();
@@ -131,9 +133,9 @@ export function Navbar() {
   const initials = (profile?.full_name || user?.email || '?').slice(0, 1).toUpperCase();
 
   return (
-    <header className="nav">
+    <header className={'nav' + (scrolled ? ' scrolled' : '')}>
       <div className="container nav-in">
-        <Link to="/" className="logo" aria-label="HACKER KPK home"><img src="/logo-mark.png" alt="" /><span>HACKER KPK</span></Link>
+        <Link to="/" className="logo" aria-label="HACKER KPK home" onClick={(e) => { e.preventDefault(); if (location.pathname === '/') location.reload(); else location.assign('/'); }}><img src="/logo-mark.png" alt="" /><span className="logo-txt">{'HACKER KPK'.split('').map((c, i) => <b key={i} style={{ '--i': i }}>{c === ' ' ? '\u00a0' : c}</b>)}</span></Link>
         <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}><i /><i /><i /></button>
         <nav className={'menu' + (open ? ' open' : '')} aria-label="Main">
           <NavLink to="/" end>Home</NavLink>

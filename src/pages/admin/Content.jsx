@@ -202,7 +202,7 @@ export default function Content() {
       const mods = d.mods.filter((m) => m.training_id === t.id);
       return (
         <div className="stack">
-          <div className="ptitle">Courses & content</div>
+          <div className="ptitle">Trainings & content</div>
           <p className="mini">Everything here updates the live website immediately. No code changes or redeploys needed. Videos: paste YouTube (unlisted), Vimeo or Google Drive links. Files (PDF, notes) upload to secure storage and are visible only to enrolled students.</p>
           <div className="tabs">{d.ts.map((x) => <button key={x.id} className={x.id === t.id ? 'on' : ''} onClick={() => setTid(x.id)}>{lvl(x.level)} · {x.title}</button>)}</div>
           <TrainingEditor t={t} onSaved={st.reload} />

@@ -125,7 +125,7 @@ export function Register() {
             <Field label="Password (8+ characters)" id="rp"><input id="rp" type="password" value={f.password} onChange={set('password')} autoComplete="new-password" /></Field>
             <Field label="Repeat password" id="rp2"><input id="rp2" type="password" value={f.password2} onChange={set('password2')} autoComplete="new-password" /></Field>
           </div>
-          <label className="check mb"><input type="checkbox" checked={f.agree} onChange={set('agree')} /> I agree to the <Link className="link" to="/disclaimer" target="_blank">Terms & Disclaimer</Link> and <Link className="link" to="/privacy" target="_blank">Privacy Policy</Link>.</label>
+          <label className="check mb"><input type="checkbox" checked={f.agree} onChange={set('agree')} /> <span>I agree to the <Link className="link" to="/disclaimer" target="_blank">Terms & Disclaimer</Link> and <Link className="link" to="/privacy" target="_blank">Privacy Policy</Link>.</span></label>
           <ErrorBox error={err} />
           <button className="btn block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
           <p className="mini mt">Already have an account? <Link className="link" to="/login">Log in</Link></p>

@@ -138,7 +138,7 @@ export const Privacy = () => (
 export const Disclaimer = () => (
   <Info kicker="TERMS & DISCLAIMER" title="Terms and Disclaimer">
     <p>All HACKER KPK training is for education and lawful, authorized security work only. Never test any system, network, website or account without explicit written permission from its owner. Unauthorized access is a crime under Pakistan's Prevention of Electronic Crimes Act (PECA) 2016 and similar laws worldwide.</p>
-    <p>Students are personally responsible for how they use what they learn. HACKER KPK is not responsible for misuse. We may suspend access and revoke certificates for illegal or unethical conduct. Course access is personal and may not be shared.</p>
+    <p>Students are personally responsible for how they use what they learn. HACKER KPK is not responsible for misuse. We may suspend access and revoke certificates for illegal or irresponsible conduct. Course access is personal and may not be shared.</p>
     <p>Prices are shown in PKR. PayPal charges in USD at the conversion shown before checkout. For payment problems or refund requests, contact us with your transaction ID.</p>
   </Info>
 );

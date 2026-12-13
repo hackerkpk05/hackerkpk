@@ -6,7 +6,14 @@ import { TrainingCard } from './Trainings';
 import { Loadable } from '../components/ui';
 import { IconCap, IconShield, IconBolt, IconCert, IconNetwork, IconLock } from '../components/Icons';
 
-const LINES = ['$ whoami', '> future hacker', '$ nmap -sV --script=skills you', '> learning: structured. legal. practical.', '$ ./become --hacker-kpk'];
+const COMPARE = [
+  ['Under PKR 15,000', 'Real skills, no heavy fees', 'PKR 50,000+ costly trainings'],
+  ['33 hands-on modules', 'Labs, quizzes, XP & ranks', 'Mostly passive theory videos'],
+  ['Reviewed real projects', 'Built & checked by mentors', 'No real project review'],
+  ['Supervised internship', 'Level 03 practical progression', 'No internship path'],
+  ['Verifiable certificates', 'Unique code on /verify', 'Unverified PDFs or extra fees'],
+];
+const LINES = ['$ whoami', '> BECOME HACKER KPK', '$ nmap -sV --script=skills you', '> learning: structured. legal. practical.', '$ ./become --hacker-kpk'];
 
 function Typing() {
   const [i, setI] = useState(0), [n, setN] = useState(0);
@@ -61,7 +68,7 @@ export default function Home() {
           <div className="stage"><img className="hero-logo" src="/logo.png" alt="HACKER KPK winged skull logo, since 2019" /></div>
           <span className="badge">TRAINING HACKERS · TO KHYBER PAKHTUNKHWA · ALWAYS LEGAL</span>
           <h1>Become <span>Hacker KPK</span></h1>
-          <p className="lead lead-strong">Practical hacking training from Khyber Pakhtunkhwa for Pakistan and the world. Real skills, job-ready labs, and every training under PKR 15,000.</p>
+          <p className="lead">Practical hacking training from Khyber Pakhtunkhwa for Pakistan and the world. Real skills, job-ready labs, and every training under PKR 15,000.</p>
           <div className="cta">
             <Link to="/trainings" className="btn">Explore Trainings</Link>
             <Link to="/register" className="btn ghost">Create Free Account</Link>
@@ -71,7 +78,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="marquee" aria-hidden="true"><div className="marquee-track">{[...TOOLS, ...TOOLS].map((t, i) => <span key={i}>{t}</span>)}</div></div>
+      <div className="marquee"><div className="marquee-track">{[...TOOLS, ...TOOLS].map((t, i) => <span key={i} tabIndex={-1}>{t}</span>)}</div><div className="marquee-track rev">{[...TOOLS].reverse().concat([...TOOLS].reverse()).map((t, i) => <span key={i}>{t}</span>)}</div></div>
 
       <section className="block">
         <div className="container">
@@ -98,9 +105,18 @@ export default function Home() {
       <section className="block">
         <div className="container">
           <span className="kicker">Why HACKER KPK</span>
-          <h2 className="title">Built like a real academy</h2>
-          <p className="sub">Serious content, a clean learning experience and a team that reviews your work.</p>
-          <div className="grid g3">{FEATURES.map(([i, t, d]) => <div key={t} className="card tilt"><div className="icon-wrap">{i}</div><h3>{t}</h3><p>{d}</p></div>)}</div>
+          <h2 className="title">HACKER KPK vs Others</h2>
+          <p className="sub">Real hacking skills, built for Khyber Pakhtunkhwa and beyond.</p>
+          <div className="cmp card flat" role="table" aria-label="HACKER KPK compared with other platforms">
+            <div className="cmp-row cmp-head" role="row"><span role="columnheader">Feature</span><span role="columnheader" className="cmp-us">HACKER KPK</span><span role="columnheader">Other platforms</span></div>
+            {COMPARE.map(([t, d, other]) => (
+              <div key={t} className="cmp-row" role="row">
+                <span className="cmp-f" role="cell"><b>{t}</b><small>{d}</small></span>
+                <span className="cmp-us" role="cell"><svg viewBox="0 0 24 24" width="22" height="22" aria-label="Yes"><circle cx="12" cy="12" r="11" fill="rgba(34,197,94,.16)" /><path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#22c55e" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+                <span className="cmp-no" role="cell"><svg viewBox="0 0 24 24" width="22" height="22" aria-label="No"><circle cx="12" cy="12" r="11" fill="rgba(239,68,68,.14)" /><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" /></svg><em>{other}</em></span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

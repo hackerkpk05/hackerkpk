@@ -112,7 +112,7 @@ export default function Learn({ onChange }) {
           <div className="row between mb"><div><LevelTag t={d.t} small /><div className="ptitle">{d.t.title}</div></div>
             <div style={{ minWidth: 220 }}><Progress value={doneCount} total={total} /><div className="mini">{doneCount}/{total} lessons · {d.enr.status === 'completed' ? 'Completed ✓' : 'In progress'}</div></div></div>
           <div className="learn">
-            <aside className="card flat outline" aria-label="Course outline">
+            <aside className="card flat outline" aria-label="Training outline">
               {d.mods.map((m) => {
                 const qz = m.quizzes?.[0];
                 return (

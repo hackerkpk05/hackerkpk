@@ -283,7 +283,7 @@ function Audit() {
   );
 }
 
-const LINKS = [['', 'Dashboard'], ['students', 'Students'], ['content', 'Courses & content'], ['enrollments', 'Enrollments'], ['payments', 'Payments'], ['projects', 'Projects'], ['internships', 'Internships'], ['certificates', 'Certificates'], ['hackers', 'Hacker profiles'], ['messages', 'Messages'], ['announcements', 'Announcements'], ['settings', 'Settings'], ['audit', 'Audit log']];
+const LINKS = [['', 'Dashboard'], ['students', 'Students'], ['content', 'Trainings & content'], ['enrollments', 'Enrollments'], ['payments', 'Payments'], ['projects', 'Projects'], ['internships', 'Internships'], ['certificates', 'Certificates'], ['hackers', 'Hacker profiles'], ['messages', 'Messages'], ['announcements', 'Announcements'], ['settings', 'Settings'], ['audit', 'Audit log']];
 
 export default function Admin() {
   return (
