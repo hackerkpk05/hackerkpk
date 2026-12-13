@@ -1,3 +1,4 @@
+import { useLang } from '../lib/i18n.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { sb, q, rpc } from '../lib/supabase';
@@ -114,20 +115,26 @@ const Info = ({ kicker, title, children }) => (
   </>
 );
 
-export const About = () => (
+export const About = () => {
+  const { t } = useLang();
+  return (
   <Info kicker="ABOUT US" title="About HACKER KPK">
-    <p>HACKER KPK is a practical hacking training platform founded in 2019 in Khyber Pakhtunkhwa, Pakistan. We teach real, hands-on hacking skills to learners across KPK and Pakistan.</p>
-    <p>Our three trainings (HACKER 101, Offensive Hacker and Red Team Hacker) take students from their first command to advanced red-team practice through labs, quizzes, reviewed projects and an internship path.</p>
-    <p>Every certificate we issue is earned through real work, recorded in our system, and publicly verifiable.</p>
+    <p>{t('HACKER KPK is a practical hacking training platform founded in 2019 in Khyber Pakhtunkhwa, Pakistan. We teach real, hands-on hacking skills to learners across KPK and Pakistan.')}</p>
+    <p>{t('Our three trainings (HACKER 101, Offensive Hacker and Red Team Hacker) take students from their first command to advanced red-team practice through labs, quizzes, reviewed projects and an internship path.')}</p>
+    <p>{t('Every certificate we issue is earned through real work, recorded in our system, and publicly verifiable.')}</p>
   </Info>
 );
-export const Mission = () => (
+};
+export const Mission = () => {
+  const { t } = useLang();
+  return (
   <Info kicker="OUR MISSION" title="Our Mission">
-    <p>Our mission is to make practical hacking training open to everyone across Khyber Pakhtunkhwa and beyond, so passion and talent, not money or location, decide who becomes a real hacker.</p>
-    <p>We make HACKERs KPK who understand real-world attacks deeply and use their skills responsibly, always in scope and with written permission, to strengthen digital systems across Pakistan and worldwide.</p>
-    <p>Every training stays under PKR 15,000 and focuses strictly on the hands-on skills the industry actually needs.</p>
+    <p>{t('Our mission is to make practical hacking training open to everyone across Khyber Pakhtunkhwa and beyond, so passion and talent, not money or location, decide who becomes a real hacker.')}</p>
+    <p>{t('We make HACKERs KPK who understand real-world attacks deeply and use their skills responsibly, always in scope and with written permission, to strengthen digital systems across Pakistan and worldwide.')}</p>
+    <p>{t('Every training stays under PKR 15,000 and focuses strictly on the hands-on skills the industry actually needs.')}</p>
   </Info>
 );
+};
 export const Privacy = () => (
   <Info kicker="PRIVACY POLICY" title="Privacy Policy">
     <p>We collect only what we need to run your account and training: your name, email, optional city, phone and profile photo, your learning progress, project submissions and payment records. Passwords are handled by our authentication provider (Supabase) and are never visible to us. Card and PayPal account details are processed by PayPal, not stored by us.</p>

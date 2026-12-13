@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { sb, rpc, invoke, q } from '../lib/supabase';
 import { getSettings, getTrainings, paypalStatus, usdFor } from '../lib/data';
+import { useLang } from '../lib/i18n.jsx';
 import { useAuth } from '../lib/auth';
 import { pkr, lvl, useLoad } from '../lib/util';
 import { LevelTag, Loadable, PageHead, ErrorBox, BackLink, Spinner } from '../components/ui';
@@ -48,8 +49,15 @@ export function Trainings() {
   );
 }
 
+const WHOP_LINKS = {
+  'hacker-101': 'https://whop.com/hacker-kpk/hacker-101/',
+  'offensive-hacker': 'https://whop.com/hacker-kpk/offensive-hacker-traning',
+  'red-team-hacker': 'https://whop.com/hacker-kpk/red-team-hacker-traning',
+};
+
 function BuyBox({ t }) {
   const { user } = useAuth();
+  const { t: tr } = useLang();
   const loc = useLocation();
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [wallet, setWallet] = useState(null);
   const st = useLoad(async () => {
@@ -58,7 +66,7 @@ function BuyBox({ t }) {
       user ? q(sb.from('enrollments').select('status').eq('user_id', user.id).eq('training_id', t.id).maybeSingle()) : null,
       user ? q(sb.from('payments').select('provider, txn_ref').eq('user_id', user.id).eq('training_id', t.id).eq('status', 'pending').in('provider', ['jazzcash', 'easypaisa']).maybeSingle()) : null,
     ]);
-    return { rate: Number(settings.pkr_per_usd), pp, enr, pend, wallets: settings.wallets || {} };
+    return { rate: Number(settings.pkr_per_usd), pp, enr, pend, wallets: settings.wallets || {}, whopUrl: (settings.whop_links && settings.whop_links[t.slug]) || WHOP_LINKS[t.slug] || '' };
   }, [user?.id, t.id]);
 
   const pay = async () => {
@@ -75,37 +83,42 @@ function BuyBox({ t }) {
     <div className="card buy sticky">
       <LevelTag t={t} small />
       <div className="price">{pkr(t.price_pkr)}</div>
-      <p className="mini">One-time payment · lifetime access to this training</p>
+      <p className="mini">{tr('One-time payment · lifetime access to this training')}</p>
       {st.loading ? <Spinner label="Checking" /> : st.error ? <ErrorBox error={st.error} onRetry={st.reload} /> : (() => {
-        const { rate, pp, enr, pend, wallets } = st.data;
+        const { rate, pp, enr, pend, wallets, whopUrl } = st.data;
         const usd = usdFor(t.price_pkr, rate);
         if (enr && enr.status !== 'revoked') return <><div className="alert ok">You are enrolled{enr.status === 'completed' ? ' and have completed this training' : ''}.</div><Link className="btn block" to={`/portal/learn/${t.slug}`}>Open training</Link></>;
         return (
           <>
-            <div className="paymeth">
-              <div><b>PayPal</b><div className="mini">Charged in USD: <b className="mono">${usd}</b> (rate PKR {rate} = $1)</div></div>
-              {pp.configured ? <span className="pill">{pp.mode === 'live' ? 'Secure' : 'Test mode'}</span> : <span className="pill soon">Setup pending</span>}
-            </div>
+            {whopUrl ? (
+              <a className="paymeth paymeth-btn whop" href={whopUrl} target="_blank" rel="noopener noreferrer">
+                <span><b>Whop</b><span className="mini block">Card and more · secure checkout</span></span>
+                <span className="pill">{tr('Pay now')} ↗</span>
+              </a>
+            ) : null}
             {['jazzcash', 'easypaisa'].map((id) => {
               const w = wallets[id];
               return w?.enabled && w.number ? (
                 <button key={id} type="button" className="paymeth paymeth-btn" disabled={!user || !!pend} onClick={() => setWallet(id)}>
                   <span><b>{WALLET_NAMES[id]}</b><span className="mini block">Send {pkr(t.price_pkr)} · verified by our team</span></span>
-                  <span className="pill">{user ? 'Pay now' : 'Log in first'}</span>
+                  <span className="pill">{user ? t('Pay now') : tr('Log in first')}</span>
                 </button>
-              ) : <div key={id} className="paymeth disabled"><b>{WALLET_NAMES[id]}</b><span className="pill soon">COMING SOON</span></div>;
+              ) : <div key={id} className="paymeth disabled"><b>{WALLET_NAMES[id]}</b><span className="pill soon">{tr('COMING SOON')}</span></div>;
             })}
+            {['PayPal', 'Bank transfer'].map((name) => (
+              <div key={name} className="paymeth disabled hoverinfo" tabIndex={0} aria-disabled="true" title={tr('In approval')}>
+                <b>{name}</b>
+                <span className="pill soon"><i className="pill-a">{name === 'PayPal' ? tr('In approval') : tr('Coming soon')}</i></span>
+              </div>
+            ))}
             {pend && <div className="alert warn mt">Your {WALLET_NAMES[pend.provider]} payment (TID {pend.txn_ref}) is waiting for verification. We will unlock your training and notify you.</div>}
             <ErrorBox error={err} />
             {!user ? (
-              <Link className="btn block mt" to={`/login?next=${encodeURIComponent(loc.pathname)}`}>Log in to enroll</Link>
-            ) : pp.configured ? (
-              <button className="btn block mt" onClick={pay} disabled={busy}>{busy ? 'Opening PayPal…' : `Pay $${usd} with PayPal`}</button>
+              <Link className="btn block mt" to={`/login?next=${encodeURIComponent(loc.pathname)}`}>{tr('Log in to enroll')}</Link>
             ) : ['jazzcash', 'easypaisa'].some((id) => wallets[id]?.enabled && wallets[id]?.number) ? null : (
               <div className="alert warn mt">Online payment is being set up. Please <Link className="link" to="/contact">contact us</Link> to enroll.</div>
             )}
-            {pp.configured && pp.mode !== 'live' && <p className="mini mt">PayPal is in sandbox (test) mode. No real money is charged.</p>}
-            <p className="mini mt">PayPal enrolls you automatically once it confirms the payment on our server. JazzCash and Easypaisa unlock after our team verifies your transaction.</p>
+            <p className="mini mt">After paying on Whop, JazzCash or Easypaisa, our team verifies your payment and unlocks your training. For Whop, use the same email you registered with.</p>
             {wallet && <WalletPay open provider={wallet} wallet={wallets[wallet]} training={t} user={user} onClose={() => setWallet(null)} onDone={st.reload} />}
           </>
         );

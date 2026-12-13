@@ -1,3 +1,4 @@
+import Developer from './pages/Developer';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Preloader, Background, Effects, Navbar, Footer } from './components/Shell.jsx';
 import { Spinner } from './components/ui.jsx';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/hackers" element={<Hackers />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/verify/:code" element={<Verify />} />
+          <Route path="/developer" element={<Developer />} />
           <Route path="/about" element={<About />} />
           <Route path="/mission" element={<Mission />} />
           <Route path="/privacy" element={<Privacy />} />

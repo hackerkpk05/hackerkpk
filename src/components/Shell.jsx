@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useLang, LANGS } from '../lib/i18n.jsx';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 
@@ -110,9 +111,21 @@ export function Preloader() {
 }
 
 /* ---------- Navigation ---------- */
-const MORE = [['/about', 'About Us'], ['/mission', 'Our Mission'], ['/privacy', 'Privacy Policy'], ['/disclaimer', 'Disclaimer'], ['/contact', 'Contact Us'], ['/verify', 'Verify Certificate']];
+const MORE = [['/developer', 'Developer'], ['/about', 'About Us'], ['/mission', 'Our Mission'], ['/privacy', 'Privacy Policy'], ['/disclaimer', 'Disclaimer'], ['/contact', 'Contact Us'], ['/verify', 'Verify Certificate']];
+
+function LangToggle() {
+  const { lang, setLang, t } = useLang();
+  const idx = LANGS.findIndex(([c]) => c === lang);
+  return (
+    <div className="lang-toggle" role="group" aria-label={t('Language')} style={{ '--idx': idx }} dir="ltr">
+      <i className="lang-pill" aria-hidden="true" />
+      {LANGS.map(([c, short, full]) => <button key={c} type="button" className={lang === c ? 'on' : ''} onClick={() => setLang(c)} aria-pressed={lang === c} title={full} lang={c}>{short}</button>)}
+    </div>
+  );
+}
 
 export function Navbar() {
+  const { t } = useLang();
   const { user, profile, isAdmin, logout } = useAuth();
   const { mode, setMode } = useTheme();
   const [open, setOpen] = useState(false);
@@ -138,16 +151,17 @@ export function Navbar() {
         <Link to="/" className="logo" aria-label="HACKER KPK home" onClick={(e) => { e.preventDefault(); if (location.pathname === '/') location.reload(); else location.assign('/'); }}><img src="/logo-mark.png" alt="" /><span className="logo-txt">{'HACKER KPK'.split('').map((c, i) => <b key={i} style={{ '--i': i }}>{c === ' ' ? '\u00a0' : c}</b>)}</span></Link>
         <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}><i /><i /><i /></button>
         <nav className={'menu' + (open ? ' open' : '')} aria-label="Main">
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/trainings">Trainings</NavLink>
-          <NavLink to="/projects">Projects</NavLink>
-          <NavLink to="/hackers">Hackers</NavLink>
-          <NavLink to="/portal">Student Portal</NavLink>
+          <NavLink to="/" end>{t('Home')}</NavLink>
+          <NavLink to="/trainings">{t('Trainings')}</NavLink>
+          <NavLink to="/projects">{t('Projects')}</NavLink>
+          <NavLink to="/hackers">{t('Hackers')}</NavLink>
+          <NavLink to="/portal">{t('Student Portal')}</NavLink>
           <div className="more" ref={box}>
-            <button className="link" onClick={() => setMore(!more)} aria-expanded={more} aria-haspopup="true">More <span className={'chev' + (more ? ' up' : '')}>▾</span></button>
-            {more && <div className="dropdown" role="menu">{MORE.map(([to, label]) => <NavLink key={to} to={to} role="menuitem">{label}</NavLink>)}</div>}
+            <button className="link" onClick={() => setMore(!more)} aria-expanded={more} aria-haspopup="true">{t('More')} <span className={'chev' + (more ? ' up' : '')}>▾</span></button>
+            {more && <div className="dropdown" role="menu">{MORE.map(([to, label]) => <NavLink key={to} to={to} role="menuitem">{t(label)}</NavLink>)}</div>}
           </div>
           <span className="nav-sep" />
+          <LangToggle />
           {user ? (
             <div className="more" ref={acctBox}>
               <button className="avatar-btn" onClick={() => setAcct(!acct)} aria-label="Account menu" aria-expanded={acct}>
@@ -157,7 +171,7 @@ export function Navbar() {
                 <div className="dropdown right" role="menu">
                   <div className="dd-head"><b>{profile?.full_name || 'Student'}</b><span>{user.email}</span></div>
                   <NavLink to="/portal">Student Portal</NavLink>
-                  <NavLink to="/portal/settings">Account settings</NavLink>
+                  <NavLink to="/portal/settings">{t('Account settings')}</NavLink>
                   {isAdmin && <NavLink to="/admin">Hacker Portal (Admin)</NavLink>}
                   <div className="dd-theme">
                     <label htmlFor="theme-sel">Theme</label>
@@ -165,14 +179,14 @@ export function Navbar() {
                       {THEME_MODES.map((m) => <option key={m} value={m}>{m === 'auto' ? 'Auto (shifting)' : m[0].toUpperCase() + m.slice(1)}</option>)}
                     </select>
                   </div>
-                  <button className="link" onClick={async () => { await logout(); nav('/'); }}>Log out</button>
+                  <button className="link" onClick={async () => { await logout(); nav('/'); }}>{t('Log out')}</button>
                 </div>
               )}
             </div>
           ) : (
             <>
-              <NavLink to="/login">Login</NavLink>
-              <Link to="/register" className="btn sm">Register</Link>
+              <NavLink to="/login">{t('Login')}</NavLink>
+              <Link to="/register" className="btn sm">{t('Register')}</Link>
             </>
           )}
         </nav>
@@ -183,16 +197,17 @@ export function Navbar() {
 
 export function Footer() {
   const { mode, setMode } = useTheme();
+  const { t } = useLang();
   return (
     <footer className="footer">
       <div className="container foot-in">
         <div>
           <div className="foot-logo-wrap"><img src="/logo.png" alt="HACKER KPK" className="foot-logo" /><i className="foot-shine" aria-hidden="true" /></div>
-          <p className="foot-about">The hacker training for anyone across Khyber Pakhtunkhwa, and beyond, ready to learn, build real skills, and never let cost hold them back.</p>
+          <p className="foot-about">{t('The hacker training for anyone across Khyber Pakhtunkhwa, and beyond, ready to learn, build real skills, and never let cost hold them back.')}</p>
         </div>
-        <div className="foot-col"><b>Learn</b><Link to="/trainings">Trainings</Link><Link to="/projects">Projects</Link><Link to="/portal">Student Portal</Link><Link to="/verify">Verify Certificate</Link></div>
-        <div className="foot-col"><b>Company</b><Link to="/about">About Us</Link><Link to="/mission">Our Mission</Link><Link to="/hackers">Hackers</Link><Link to="/contact">Contact Us</Link></div>
-        <div className="foot-col"><b>Legal</b><Link to="/privacy">Privacy Policy</Link><Link to="/disclaimer">Disclaimer</Link>
+        <div className="foot-col"><b>{t('Learn')}</b><Link to="/trainings">{t('Trainings')}</Link><Link to="/projects">{t('Projects')}</Link><Link to="/portal">{t('Student Portal')}</Link><Link to="/verify">{t('Verify Certificate')}</Link></div>
+        <div className="foot-col"><b>{t('Company')}</b><Link to="/developer">{t('Developer')}</Link><Link to="/about">{t('About Us')}</Link><Link to="/mission">{t('Our Mission')}</Link><Link to="/hackers">{t('Hackers')}</Link><Link to="/contact">{t('Contact Us')}</Link></div>
+        <div className="foot-col"><b>{t('Legal')}</b><Link to="/privacy">{t('Privacy Policy')}</Link><Link to="/disclaimer">{t('Disclaimer')}</Link>
           <label className="mini" htmlFor="theme-foot" style={{ marginTop: 10 }}>Background theme</label>
           <select id="theme-foot" className="sm-select" value={mode} onChange={(e) => setMode(e.target.value)}>
             {THEME_MODES.map((m) => <option key={m} value={m}>{m === 'auto' ? 'Auto (shifting)' : m[0].toUpperCase() + m.slice(1)}</option>)}

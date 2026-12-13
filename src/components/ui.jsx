@@ -1,3 +1,4 @@
+import { useLang } from '../lib/i18n.jsx';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { lvl, pct } from '../lib/util';
@@ -47,7 +48,8 @@ export function Modal({ open, onClose, title, children, wide }) {
 }
 
 export function Field({ label, hint, children, id }) {
-  return <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <small className="mini">{hint}</small>}</div>;
+  const { t } = useLang();
+  return <div className="field"><label htmlFor={id}>{t(label)}</label>{children}{hint && <small className="mini">{t(hint)}</small>}</div>;
 }
 
 export function Pager({ page, total, size, onPage }) {
@@ -81,12 +83,13 @@ export function ToastProvider({ children }) {
 }
 
 export function PageHead({ kicker, title, sub, children }) {
+  const { t } = useLang();
   return (
     <section className="page-head">
       <div className="container">
-        {kicker && <span className="badge">{kicker}</span>}
-        <h1>{title}</h1>
-        {sub && <p className="sub">{sub}</p>}
+        {kicker && <span className="badge">{t(kicker)}</span>}
+        <h1>{t(title)}</h1>
+        {sub && <p className="sub">{t(sub)}</p>}
         {children}
       </div>
     </section>

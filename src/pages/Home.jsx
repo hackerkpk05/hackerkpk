@@ -1,3 +1,4 @@
+import { useLang } from '../lib/i18n.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getTrainings } from '../lib/data';
@@ -48,17 +49,10 @@ function Rain() {
   return <canvas ref={ref} className="rain" aria-hidden="true" />;
 }
 
-const FEATURES = [
-  [<IconCap key="a" />, 'Structured 3-level path', 'HACKER 101 → Offensive Hacker → Red Team Hacker. 33 modules with lessons, labs and quizzes.'],
-  [<IconLock key="b" />, 'Always legal', 'Every practical activity uses isolated labs, authorized targets or explicitly permitted platforms.'],
-  [<IconBolt key="c" />, 'Learn by doing', 'Practical labs, graded quizzes, XP, streaks and ranks keep you moving every week.'],
-  [<IconNetwork key="d" />, 'Real projects', 'Level 02 and 03 include reviewed projects. Level 03 progresses to a supervised internship.'],
-  [<IconCert key="e" />, 'Verifiable certificates', 'Each certificate has a unique code that anyone can check on the Verify page.'],
-  [<IconShield key="f" />, 'Affordable for everyone', 'Every training is under PKR 15,000, so skill, not money, decides who becomes a hacker.'],
-];
 const TOOLS = ['KALI LINUX', 'NMAP', 'BURP SUITE', 'WIRESHARK', 'METASPLOIT', 'OSINT', 'OWASP TOP 10', 'ACTIVE DIRECTORY', 'CLOUD SECURITY', 'BUG BOUNTY', 'CTF', 'RED TEAM'];
 
 export default function Home() {
+  const { t } = useLang();
   const trainings = useLoad(() => getTrainings(), []);
   return (
     <>
@@ -66,15 +60,15 @@ export default function Home() {
         <Rain />
         <div className="container">
           <div className="stage"><img className="hero-logo" src="/logo.png" alt="HACKER KPK winged skull logo, since 2019" /></div>
-          <span className="badge">TRAINING HACKERS · TO KHYBER PAKHTUNKHWA · ALWAYS LEGAL</span>
-          <h1>Become <span>Hacker KPK</span></h1>
-          <p className="lead">Practical hacking training from Khyber Pakhtunkhwa for Pakistan and the world. Real skills, job-ready labs, and every training under PKR 15,000.</p>
+          <span className="badge">{t('TRAINING HACKERS · TO KHYBER PAKHTUNKHWA · ALWAYS LEGAL')}</span>
+          <h1>{t('Become')} <span>Hacker KPK</span></h1>
+          <p className="lead">{t('Practical hacking training from Khyber Pakhtunkhwa for Pakistan and the world. Real skills, job-ready labs, and every training under PKR 15,000.')}</p>
           <div className="cta">
-            <Link to="/trainings" className="btn">Explore Trainings</Link>
-            <Link to="/register" className="btn ghost">Create Free Account</Link>
+            <Link to="/trainings" className="btn">{t('Explore Trainings')}</Link>
+            <Link to="/register" className="btn ghost">{t('Create Free Account')}</Link>
           </div>
           <Typing />
-          <div className="trust"><div><b>3</b>Levels</div><div><b>33</b>Modules</div><div><b>99</b>Lessons</div><div><b>&lt;15K</b>PKR per training</div></div>
+          <div className="trust"><div><b>3</b>{t('Levels')}</div><div><b>33</b>{t('Modules')}</div><div><b>99</b>{t('Lessons')}</div><div><b>&lt;15K</b>{t('PKR per training')}</div></div>
         </div>
       </section>
 
@@ -82,21 +76,21 @@ export default function Home() {
 
       <section className="block">
         <div className="container">
-          <span className="kicker">Trainings</span>
-          <h2 className="title">Three levels. One professional path.</h2>
-          <p className="sub">Start where you are. Each level earns a professional rank and a verifiable certificate.</p>
+          <span className="kicker">{t('Trainings')}</span>
+          <h2 className="title">{t('Three levels. One professional path.')}</h2>
+          <p className="sub">{t('Start where you are. Each level earns a professional rank and a verifiable certificate.')}</p>
           <Loadable state={trainings} label="Loading trainings">{(list) => <div className="grid g3">{list.map((t) => <TrainingCard key={t.id} t={t} />)}</div>}</Loadable>
         </div>
       </section>
 
       <section className="block">
         <div className="container">
-          <span className="kicker">How it works</span>
-          <h2 className="title">From zero to proven experience</h2>
-          <p className="sub">Clear milestones. Nothing is unlocked or certified until it is actually earned.</p>
+          <span className="kicker">{t('How it works')}</span>
+          <h2 className="title">{t('From zero to proven experience')}</h2>
+          <p className="sub">{t('Clear milestones. Nothing is unlocked or certified until it is actually earned.')}</p>
           <div className="journey">
-            {[['01', 'Enroll', 'Create an account and enroll securely with PayPal.'], ['02', 'Learn', 'Lessons, labs and quizzes for every module, with progress tracking.'], ['03', 'Build', 'Submit projects. Our team reviews and approves them.'], ['04', 'Certify & intern', 'Earn your rank certificate. Level 03 leads to a supervised internship.']].map(([n, t, d]) => (
-              <div key={n} className="step tilt"><b>{n}</b><h4>{t}</h4><p>{d}</p></div>
+            {[['01', 'Enroll', 'Create an account and enroll securely.'], ['02', 'Learn', 'Lessons, labs and quizzes for every module, with progress tracking.'], ['03', 'Build', 'Submit projects. Our team reviews and approves them.'], ['04', 'Certify & intern', 'Earn your rank certificate. Level 03 leads to a supervised internship.']].map(([n, ti, d]) => (
+              <div key={n} className="step tilt"><b>{n}</b><h4>{t(ti)}</h4><p>{t(d)}</p></div>
             ))}
           </div>
         </div>
@@ -104,16 +98,16 @@ export default function Home() {
 
       <section className="block">
         <div className="container">
-          <span className="kicker">Why HACKER KPK</span>
-          <h2 className="title">HACKER KPK vs Others</h2>
-          <p className="sub">Real hacking skills, built for Khyber Pakhtunkhwa and beyond.</p>
+          <span className="kicker">{t('Why HACKER KPK')}</span>
+          <h2 className="title">{t('HACKER KPK vs Others')}</h2>
+          <p className="sub">{t('Real hacking skills, built for Khyber Pakhtunkhwa and beyond.')}</p>
           <div className="cmp card flat" role="table" aria-label="HACKER KPK compared with other platforms">
-            <div className="cmp-row cmp-head" role="row"><span role="columnheader">Feature</span><span role="columnheader" className="cmp-us">HACKER KPK</span><span role="columnheader">Other platforms</span></div>
-            {COMPARE.map(([t, d, other]) => (
-              <div key={t} className="cmp-row" role="row">
-                <span className="cmp-f" role="cell"><b>{t}</b><small>{d}</small></span>
+            <div className="cmp-row cmp-head" role="row"><span role="columnheader">{t('Feature')}</span><span role="columnheader" className="cmp-us">HACKER KPK</span><span role="columnheader">{t('Other platforms')}</span></div>
+            {COMPARE.map(([ti, d, other]) => (
+              <div key={ti} className="cmp-row" role="row">
+                <span className="cmp-f" role="cell"><b>{t(ti)}</b><small>{t(d)}</small></span>
                 <span className="cmp-us" role="cell"><svg viewBox="0 0 24 24" width="22" height="22" aria-label="Yes"><circle cx="12" cy="12" r="11" fill="rgba(34,197,94,.16)" /><path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#22c55e" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                <span className="cmp-no" role="cell"><svg viewBox="0 0 24 24" width="22" height="22" aria-label="No"><circle cx="12" cy="12" r="11" fill="rgba(239,68,68,.14)" /><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" /></svg><em>{other}</em></span>
+                <span className="cmp-no" role="cell"><svg viewBox="0 0 24 24" width="22" height="22" aria-label="No"><circle cx="12" cy="12" r="11" fill="rgba(239,68,68,.14)" /><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" /></svg><em>{t(other)}</em></span>
               </div>
             ))}
           </div>
@@ -123,9 +117,9 @@ export default function Home() {
       <section className="block">
         <div className="container">
           <div className="card flat" style={{ textAlign: 'center', padding: '44px 24px' }}>
-            <h2 className="title">Ready to start?</h2>
-            <p className="sub" style={{ margin: '0 auto 22px' }}>Create your free account, explore the full syllabus and enroll when you are ready.</p>
-            <div className="cta"><Link to="/register" className="btn">Get started</Link><Link to="/verify" className="btn ghost">Verify a certificate</Link></div>
+            <h2 className="title">{t('Ready to start?')}</h2>
+            <p className="sub" style={{ margin: '0 auto 22px' }}>{t('Create your free account, explore the full syllabus and enroll when you are ready.')}</p>
+            <div className="cta"><Link to="/register" className="btn">{t('Get started')}</Link><Link to="/verify" className="btn ghost">{t('Verify a certificate')}</Link></div>
           </div>
         </div>
       </section>
