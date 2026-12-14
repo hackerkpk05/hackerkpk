@@ -1,0 +1,4 @@
+-- Applied live via Supabase MCP on 2026-12-14. Tables: whop_events, affiliates, referrals, affiliate_earnings.
+-- RPCs: get_my_affiliate, apply_referral, admin_affiliate_overview, admin_mark_affiliate_paid, whop_record_payment (service_role only).
+-- Trigger: payments_affiliate_commission (25% of amount_pkr on completed payments of referred students).
+-- See the Supabase migration history (affiliates_and_whop_webhook) for the full SQL.
