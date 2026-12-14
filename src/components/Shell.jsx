@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useLang, LANGS } from '../lib/i18n.jsx';
+import Socials from './Socials';
+import { rpc } from '../lib/supabase';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 
@@ -126,6 +128,16 @@ function LangToggle() {
 
 export function Navbar() {
   const { t } = useLang();
+  const refUser = useAuth().user;
+  useEffect(() => {
+    try { const r = new URLSearchParams(location.search).get('ref'); if (r && /^[A-Za-z0-9]{4,16}$/.test(r)) localStorage.setItem('hkpk_ref', r.toUpperCase()); } catch { /* ignore */ }
+  }, []);
+  useEffect(() => {
+    if (!refUser) return;
+    let r = null; try { r = localStorage.getItem('hkpk_ref'); } catch { /* ignore */ }
+    if (!r) return;
+    rpc('apply_referral', { p_code: r }).catch(() => {}).finally(() => { try { localStorage.removeItem('hkpk_ref'); } catch { /* ignore */ } });
+  }, [refUser]);
   const { user, profile, isAdmin, logout } = useAuth();
   const { mode, setMode } = useTheme();
   const [open, setOpen] = useState(false);
@@ -205,13 +217,14 @@ export function Footer() {
           <div className="foot-logo-wrap"><img src="/logo.png" alt="HACKER KPK" className="foot-logo" /><i className="foot-shine" aria-hidden="true" /></div>
           <p className="foot-about">{t('The hacker training for anyone across Khyber Pakhtunkhwa, and beyond, ready to learn, build real skills, and never let cost hold them back.')}</p>
         </div>
-        <div className="foot-col"><b>{t('Learn')}</b><Link to="/trainings">{t('Trainings')}</Link><Link to="/projects">{t('Projects')}</Link><Link to="/portal">{t('Student Portal')}</Link><Link to="/verify">{t('Verify Certificate')}</Link></div>
+        <div className="foot-col"><b>{t('Learn')}</b><Link to="/trainings">{t('Trainings')}</Link><Link to="/projects">{t('Projects')}</Link><Link to="/portal">{t('Student Portal')}</Link><Link to="/verify">{t('Verify Certificate')}</Link><Link to="/affiliate">{t('Affiliate')}</Link><Link to="/community">{t('Community')}</Link></div>
         <div className="foot-col"><b>{t('Company')}</b><Link to="/developer">{t('Developer')}</Link><Link to="/about">{t('About Us')}</Link><Link to="/mission">{t('Our Mission')}</Link><Link to="/hackers">{t('Hackers')}</Link><Link to="/contact">{t('Contact Us')}</Link></div>
         <div className="foot-col"><b>{t('Legal')}</b><Link to="/privacy">{t('Privacy Policy')}</Link><Link to="/disclaimer">{t('Disclaimer')}</Link>
           <label className="mini" htmlFor="theme-foot" style={{ marginTop: 10 }}>Background theme</label>
           <select id="theme-foot" className="sm-select" value={mode} onChange={(e) => setMode(e.target.value)}>
             {THEME_MODES.map((m) => <option key={m} value={m}>{m === 'auto' ? 'Auto (shifting)' : m[0].toUpperCase() + m.slice(1)}</option>)}
           </select>
+          <Socials />
         </div>
       </div>
       <div className="container foot-bottom mini">© {Math.max(2027, new Date().getFullYear())} HACKER KPK · Khyber Pakhtunkhwa, Pakistan · <a className="foot-link" href="https://hackerkpk.com">hackerkpk.com</a></div>

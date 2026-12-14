@@ -107,6 +107,22 @@ function WalletActions({ p, onDone }) {
   return <div className="row">{p.proof_path && <button className="btn xs ghost" onClick={proof}>Screenshot</button>}<button className="btn xs" disabled={busy} onClick={() => act(true)}>Approve</button><button className="btn xs danger" disabled={busy} onClick={() => act(false)}>Reject</button></div>;
 }
 
+function AffiliatePayouts() {
+  const toast = useToast();
+  const st = useLoad(async () => rpc('admin_affiliate_overview'), []);
+  const pay = async (r) => { if (!confirm(`Mark PKR ${r.pending_pkr} as paid to ${r.email}? Send the money first.`)) return; try { await rpc('admin_mark_affiliate_paid', { p_user: r.user_id }); toast('Marked as paid'); st.reload(); } catch (e) { toast(e.message, 'bad'); } };
+  return (
+    <div className="stack">
+      <div className="ptitle">Affiliate payouts</div>
+      <Loadable state={st}>{(rows) => rows.length === 0 ? <Empty title="No affiliates yet" /> : (
+        <div className="table-wrap"><table><thead><tr><th>Affiliate</th><th>Code</th><th>Friends</th><th>Pending</th><th>Paid</th><th /></tr></thead><tbody>
+          {rows.map((r) => <tr key={r.user_id}><td>{r.name}<div className="mini">{r.email}</div></td><td className="mono">{r.code}</td><td>{r.referred}</td><td>{pkr(r.pending_pkr)}</td><td>{pkr(r.paid_pkr)}</td><td>{Number(r.pending_pkr) > 0 && <button className="btn xs" onClick={() => pay(r)}>Mark paid</button>}</td></tr>)}
+        </tbody></table></div>
+      )}</Loadable>
+    </div>
+  );
+}
+
 function Payments() {
   const toast = useToast();
   const [status, setStatus] = useState(''), [page, setPage] = useState(0); const size = 30;
@@ -124,6 +140,7 @@ function Payments() {
       <div className="ptitle">Payments</div>
       <p className="mini">Completed status only comes from a verified PayPal capture. To issue a refund, refund in your PayPal dashboard first, then mark it refunded here (this revokes the enrollment). The PayPal webhook does this automatically when configured.</p>
       <div className="tabs">{['', 'completed', 'pending', 'created', 'failed', 'cancelled', 'refunded'].map((s) => <button key={s} className={status === s ? 'on' : ''} onClick={() => { setStatus(s); setPage(0); }}>{s || 'All'}</button>)}</div>
+      <AffiliatePayouts />
       <Loadable state={st}>{(d) => d.rows.length === 0 ? <Empty title="No payments" /> : (
         <>
           <div className="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Training</th><th>Amount</th><th>Status</th><th>Payment IDs</th><th /></tr></thead><tbody>

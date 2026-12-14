@@ -195,6 +195,33 @@ function Projects({ data, reload }) {
   );
 }
 
+function AffiliatePage() {
+  const toast = useToast();
+  const st = useLoad(() => rpc('get_my_affiliate'), []);
+  const copy = async (txt) => { try { await navigator.clipboard.writeText(txt); toast('Copied'); } catch { toast('Copy failed, select the text manually', 'bad'); } };
+  return (
+    <div className="stack">
+      <div className="ptitle">Affiliate</div>
+      <p className="mini">Earn 25% of the training price when a friend you invite enrolls. <Link className="link" to="/affiliate">How it works</Link></p>
+      <Loadable state={st}>{(d) => {
+        const link = `${location.origin}/?ref=${d.code}`;
+        return (
+          <>
+            <div className="card flat aff-code"><span className="mini">Your code</span><b className="mono">{d.code}</b><button className="btn sm" onClick={() => copy(d.code)}>Copy code</button></div>
+            <div className="card flat"><span className="mini">Your link</span><div className="mono aff-link">{link}</div><button className="btn sm ghost" onClick={() => copy(link)}>Copy link</button></div>
+            <div className="stats">
+              <div className="card flat"><b>{d.referred}</b><span className="mini">Friends joined</span></div>
+              <div className="card flat"><b>{pkr(d.pending_pkr)}</b><span className="mini">Pending payout</span></div>
+              <div className="card flat"><b>{pkr(d.paid_pkr)}</b><span className="mini">Paid out</span></div>
+            </div>
+            <p className="mini">A friend must sign up with your link or add your code before their first purchase. Earnings appear after their payment is verified. Payouts are made manually by our team.</p>
+          </>
+        );
+      }}</Loadable>
+    </div>
+  );
+}
+
 function Payments() {
   const { user, profile } = useAuth();
   const st = useLoad(() => q(sb.from('payments').select('id, provider, status, amount_pkr, amount, currency, exchange_rate, provider_order_id, provider_capture_id, payer_email, created_at, failure_reason, trainings(title, level)').eq('user_id', user.id).order('created_at', { ascending: false })), [user.id]);
@@ -318,7 +345,7 @@ export default function Portal() {
   const { user } = useAuth();
   const st = useLoad(() => loadPortal(user.id), [user.id]);
   const unread = st.data?.notes.filter((n) => !n.read_at).length || 0;
-  const links = [['', 'Overview'], ['trainings', 'Trainings'], ['projects', 'Projects'], ['payments', 'Payments'], ['certificates', 'Certificates'], ['notifications', 'Notifications', unread], ['settings', 'Settings']];
+  const links = [['', 'Overview'], ['trainings', 'Trainings'], ['projects', 'Projects'], ['payments', 'Payments'], ['affiliate', 'Affiliate'], ['certificates', 'Certificates'], ['notifications', 'Notifications', unread], ['settings', 'Settings']];
   return (
     <div className="container portal">
       <nav className="side" aria-label="Student portal">
@@ -333,6 +360,7 @@ export default function Portal() {
             <Route path="learn/:slug" element={<Learn onChange={st.reload} />} />
             <Route path="projects" element={<Projects data={data} reload={st.reload} />} />
             <Route path="payments" element={<Payments />} />
+            <Route path="affiliate" element={<AffiliatePage />} />
             <Route path="certificates" element={<Certificates data={data} />} />
             <Route path="notifications" element={<Notifications data={data} reload={st.reload} />} />
             <Route path="settings" element={<Settings />} />

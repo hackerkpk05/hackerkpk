@@ -1,4 +1,6 @@
 import Developer from './pages/Developer';
+import Affiliate from './pages/Affiliate';
+import Community from './pages/Community';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Preloader, Background, Effects, Navbar, Footer } from './components/Shell.jsx';
 import { Spinner } from './components/ui.jsx';
@@ -38,6 +40,8 @@ export default function App() {
           <Route path="/verify" element={<Verify />} />
           <Route path="/verify/:code" element={<Verify />} />
           <Route path="/developer" element={<Developer />} />
+          <Route path="/affiliate" element={<Affiliate />} />
+          <Route path="/community" element={<Community />} />
           <Route path="/about" element={<About />} />
           <Route path="/mission" element={<Mission />} />
           <Route path="/privacy" element={<Privacy />} />

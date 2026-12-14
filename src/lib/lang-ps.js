@@ -55,5 +55,7 @@ export default {
   'My goal is simple: to turn passionate learners into confident, professional hackers.': 'زما موخه ساده ده: شوقمن زده کوونکي ډاډمن، مسلکي هیکران کول.',
   'Explore trainings': 'روزنې وګورئ', 'Contact': 'اړیکه',
   'Free account. Explore the syllabus and enroll when you are ready.': 'وړیا حساب. نصاب وګورئ او چمتو شئ نو نوم ولیکئ.',
+  'Affiliate': 'ملګری ګټه',
+  'Community': 'ټولنه',
   'Language': 'ژبه',
 };

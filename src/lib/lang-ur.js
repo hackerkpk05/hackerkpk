@@ -56,5 +56,7 @@ export default {
   'My goal is simple: to turn passionate learners into confident, professional hackers.': 'میرا مقصد سادہ ہے: شوق رکھنے والے طلبہ کو پراعتماد، پروفیشنل ہیکرز بنانا۔',
   'Explore trainings': 'ٹریننگز دیکھیں', 'Contact': 'رابطہ',
   'Free account. Explore the syllabus and enroll when you are ready.': 'مفت اکاؤنٹ۔ سلیبس دیکھیں اور تیار ہوں تو داخلہ لیں۔',
+  'Affiliate': 'ایفیلییٹ',
+  'Community': 'کمیونٹی',
   'Language': 'زبان',
 };
