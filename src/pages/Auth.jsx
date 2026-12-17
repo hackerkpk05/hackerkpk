@@ -5,6 +5,7 @@ import { sb, friendly } from '../lib/supabase';
 import { isEmail } from '../lib/util';
 import { ErrorBox, Field, Spinner } from '../components/ui';
 import { useLang } from '../lib/i18n.jsx';
+import Turnstile from '../components/Turnstile.jsx';
 
 const safeNext = (n) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/portal');
 const GoogleIcon = () => <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>;
@@ -31,17 +32,19 @@ function SocialButtons({ verb }) {
 function PhoneLogin() {
   const { sendPhoneOtp, verifyPhoneOtp } = useAuth();
   const [phone, setPhone] = useState(''), [code, setCode] = useState(''), [sent, setSent] = useState(false);
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  const run = (fn) => async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { await fn(); } catch (x) { setErr(x.message); } setBusy(false); };
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [cap, setCap] = useState(''), [n, setN] = useState(0);
+  const run = (fn) => async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { await fn(); } catch (x) { setErr(x.message); } setCap(''); setN((v) => v + 1); setBusy(false); };
   return (
     <form onSubmit={sent ? run(() => verifyPhoneOtp(phone, code.trim())) : run(async () => {
       if (!/^\+\d{10,15}$/.test(phone.trim())) throw new Error('Enter your number in international format, e.g. +923001234567');
-      await sendPhoneOtp(phone.trim()); setSent(true);
+      if (!cap) throw new Error('Please complete the security check.');
+      await sendPhoneOtp(phone.trim(), cap); setSent(true);
     })}>
       <Field label="Phone number" id="ph"><input id="ph" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+923001234567" disabled={sent} autoComplete="tel" /></Field>
       {sent && <Field label="6-digit code" id="otp"><input id="otp" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} autoComplete="one-time-code" /></Field>}
+      {!sent && <Turnstile key={n} onToken={setCap} />}
       <ErrorBox error={err} />
-      <button className="btn ghost block" disabled={busy}>{busy ? 'Please wait…' : sent ? 'Verify code' : 'Send code by SMS'}</button>
+      <button className="btn ghost block" disabled={busy || (!sent && !cap)}>{busy ? 'Please wait…' : sent ? 'Verify code' : 'Send code by SMS'}</button>
     </form>
   );
 }
@@ -52,13 +55,14 @@ export function Login() {
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const [f, setF] = useState({ email: '', password: '' });
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [tab, setTab] = useState('email'), [note, setNote] = useState('');
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [tab, setTab] = useState('email'), [note, setNote] = useState(''), [cap, setCap] = useState(''), [n, setN] = useState(0);
   if (ready && user) return <Navigate to={safeNext(sp.get('next'))} replace />;
   const submit = async (e) => {
     e.preventDefault(); setErr(''); setNote('');
     if (!isEmail(f.email) || !f.password) { setErr('Enter your email and password.'); return; }
+    if (!cap) { setErr('Please complete the security check.'); return; }
     setBusy(true);
-    try { await signIn(f.email, f.password); nav(safeNext(sp.get('next')), { replace: true }); } catch (x) { setErr(x.message); }
+    try { await signIn(f.email, f.password, cap); nav(safeNext(sp.get('next')), { replace: true }); } catch (x) { setErr(x.message); setCap(''); setN((v) => v + 1); }
     setBusy(false);
   };
   return (
@@ -73,10 +77,11 @@ export function Login() {
           <form onSubmit={submit} noValidate>
             <Field label="Email" id="em"><input id="em" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
             <Field label="Password" id="pw"><input id="pw" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
+            <Turnstile key={n} onToken={setCap} />
             <ErrorBox error={err} />
-            {/confirm your email/i.test(err) && <button type="button" className="link mini" onClick={async () => { try { await resendConfirmation(f.email); setNote('Confirmation email sent again.'); } catch (x) { setErr(x.message); } }}>Resend confirmation email</button>}
+            {/confirm your email/i.test(err) && <button type="button" className="link mini" onClick={async () => { if (!cap) return setErr('Please complete the security check, then tap resend.'); try { await resendConfirmation(f.email, cap); setNote('Confirmation email sent again.'); } catch (x) { setErr(x.message); } setCap(''); setN((v) => v + 1); }}>Resend confirmation email</button>}
             {note && <div className="alert ok">{note}</div>}
-            <button className="btn block" disabled={busy}>{busy ? 'Logging in…' : t('Log in')}</button>
+            <button className="btn block" disabled={busy || !cap}>{busy ? 'Logging in…' : t('Log in')}</button>
             <div className="row between mt mini"><Link className="link" to="/forgot-password">{t('Forgot password?')}</Link><Link className="link" to="/register">{t('Create an account')}</Link></div>
           </form>
         ) : <><PhoneLogin /><p className="mini mt">Phone login works only when SMS sending is enabled by HACKER KPK.</p></>}
@@ -89,7 +94,7 @@ export function Register() {
   const { t } = useLang();
   const { user, ready, signUp } = useAuth();
   const [f, setF] = useState({ name: '', email: '', password: '', password2: '', city: '', agree: false });
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(false), [tab, setTab] = useState('email');
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(false), [tab, setTab] = useState('email'), [cap, setCap] = useState(''), [n, setN] = useState(0);
   const nav = useNavigate();
   if (ready && user && !done) return <Navigate to="/portal" replace />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -100,8 +105,9 @@ export function Register() {
     if (f.password.length < 8) return setErr('Password must be at least 8 characters.');
     if (f.password !== f.password2) return setErr('Passwords do not match.');
     if (!f.agree) return setErr('Please accept the Terms and Disclaimer.');
+    if (!cap) return setErr('Please complete the security check.');
     setBusy(true);
-    try { const r = await signUp(f); if (r.needsConfirm) setDone(true); else nav('/portal'); } catch (x) { setErr(x.message); }
+    try { const r = await signUp({ ...f, captchaToken: cap }); if (r.needsConfirm) setDone(true); else nav('/portal'); } catch (x) { setErr(x.message); setCap(''); setN((v) => v + 1); }
     setBusy(false);
   };
   if (done) return (
@@ -129,8 +135,9 @@ export function Register() {
             <Field label="Repeat password" id="rp2"><input id="rp2" type="password" value={f.password2} onChange={set('password2')} autoComplete="new-password" /></Field>
           </div>
           <label className="check mb"><input type="checkbox" checked={f.agree} onChange={set('agree')} /> <span>{t('I agree to the')} <Link className="link" to="/disclaimer" target="_blank">{t('Terms & Disclaimer')}</Link> {t('and')} <Link className="link" to="/privacy" target="_blank">{t('Privacy Policy')}</Link>.</span></label>
+          <Turnstile key={n} onToken={setCap} />
           <ErrorBox error={err} />
-          <button className="btn block" disabled={busy}>{busy ? 'Creating account…' : t('Create account')}</button>
+          <button className="btn block" disabled={busy || !cap}>{busy ? 'Creating account…' : t('Create account')}</button>
           <p className="mini mt">{t('Already have an account?')} <Link className="link" to="/login">{t('Log in')}</Link></p>
         </form>}
       </div>
@@ -140,15 +147,16 @@ export function Register() {
 
 export function Forgot() {
   const { resetPassword } = useAuth();
-  const [email, setEmail] = useState(''), [err, setErr] = useState(''), [sent, setSent] = useState(false), [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState(''), [err, setErr] = useState(''), [sent, setSent] = useState(false), [busy, setBusy] = useState(false), [cap, setCap] = useState(''), [n, setN] = useState(0);
   return (
     <section className="block"><div className="container"><div className="card flat form-card">
       <h1 className="title" style={{ fontSize: '1.7rem' }}>Forgot password</h1>
       {sent ? <div className="alert ok">If an account exists for {email}, a reset link has been sent. Open it on this device.</div> : (
-        <form onSubmit={async (e) => { e.preventDefault(); setErr(''); if (!isEmail(email)) return setErr('Enter a valid email.'); setBusy(true); try { await resetPassword(email); setSent(true); } catch (x) { setErr(x.message); } setBusy(false); }}>
+        <form onSubmit={async (e) => { e.preventDefault(); setErr(''); if (!isEmail(email)) return setErr('Enter a valid email.'); if (!cap) return setErr('Please complete the security check.'); setBusy(true); try { await resetPassword(email, cap); setSent(true); } catch (x) { setErr(x.message); setCap(''); setN((v) => v + 1); } setBusy(false); }}>
           <Field label="Email" id="fe"><input id="fe" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
+          <Turnstile key={n} onToken={setCap} />
           <ErrorBox error={err} />
-          <button className="btn block" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
+          <button className="btn block" disabled={busy || !cap}>{busy ? 'Sending…' : 'Send reset link'}</button>
         </form>
       )}
       <p className="mini mt"><Link className="link" to="/login">Back to login</Link></p>

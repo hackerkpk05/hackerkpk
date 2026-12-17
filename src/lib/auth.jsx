@@ -36,11 +36,11 @@ export function AuthProvider({ children }) {
   const value = {
     session, user: session?.user || null, profile, isAdmin, ready,
     refreshProfile: () => load(session),
-    signIn: async (email, password) => fail((await sb.auth.signInWithPassword({ email: email.trim(), password })).error),
-    signUp: async ({ name, email, password, city }) => {
+    signIn: async (email, password, captchaToken) => fail((await sb.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } })).error),
+    signUp: async ({ name, email, password, city, captchaToken }) => {
       const { data, error } = await sb.auth.signUp({
         email: email.trim(), password,
-        options: { data: { full_name: name.trim(), city: city?.trim() || null }, emailRedirectTo: origin() + '/auth/callback' },
+        options: { data: { full_name: name.trim(), city: city?.trim() || null }, emailRedirectTo: origin() + '/auth/callback', captchaToken },
       });
       fail(error);
       // Supabase returns a user with no identities when the email is already registered.
@@ -49,11 +49,11 @@ export function AuthProvider({ children }) {
     },
     signInWithProvider: async (provider) => fail((await sb.auth.signInWithOAuth({ provider, options: { redirectTo: origin() + '/auth/callback' } })).error),
     signInWithGoogle: async () => fail((await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: origin() + '/auth/callback' } })).error),
-    sendPhoneOtp: async (phone) => fail((await sb.auth.signInWithOtp({ phone })).error),
+    sendPhoneOtp: async (phone, captchaToken) => fail((await sb.auth.signInWithOtp({ phone, options: { captchaToken } })).error),
     verifyPhoneOtp: async (phone, token) => fail((await sb.auth.verifyOtp({ phone, token, type: 'sms' })).error),
-    resetPassword: async (email) => fail((await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: origin() + '/reset-password' })).error),
+    resetPassword: async (email, captchaToken) => fail((await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: origin() + '/reset-password', captchaToken })).error),
     updatePassword: async (password) => fail((await sb.auth.updateUser({ password })).error),
-    resendConfirmation: async (email) => fail((await sb.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: origin() + '/auth/callback' } })).error),
+    resendConfirmation: async (email, captchaToken) => fail((await sb.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: origin() + '/auth/callback', captchaToken } })).error),
     logout: async () => { await sb.auth.signOut(); await load(null); },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
