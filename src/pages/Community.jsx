@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '../lib/auth';
+import { sb } from '../lib/supabase';
 import { COMMUNITY } from '../lib/socials';
 import { useLang } from '../lib/i18n.jsx';
 import { PageHead } from '../components/ui';
@@ -13,25 +16,70 @@ function Card({ title, desc, url, tag, delay }) {
     : <div className="com-card off" style={{ '--d': delay }} tabIndex={0}>{body}</div>;
 }
 
-export default function Community() {
+const LEVELS = [['hacker-101', 'HACKER 101', 'LEVEL 01'], ['offensive-hacker', 'Offensive Hacker', 'LEVEL 02'], ['red-team-hacker', 'Red Team Hacker', 'LEVEL 03']];
+
+function Finder() {
+  const { user } = useAuth();
   const { t } = useLang();
+  const [step, setStep] = useState('q1');     // q1 | q2 | result
+  const [pick, setPick] = useState(null);     // training slug or 'free'
+  const [mine, setMine] = useState(null);     // slugs the logged-in student is enrolled in
+  useEffect(() => {
+    if (!user) return;
+    sb.from('enrollments').select('status, trainings(slug)').eq('user_id', user.id).neq('status', 'revoked')
+      .then(({ data }) => setMine((data || []).map((e) => e.trainings?.slug).filter(Boolean)));
+  }, [user]);
+  const go = (slug) => { setPick(slug); setStep('result'); };
+  const reset = () => { setPick(null); setStep('q1'); };
+  const lv = LEVELS.find(([s]) => s === pick);
+  const enrolledSlugs = mine && mine.length ? mine : null;
+  return (
+    <div className="finder card flat">
+      {enrolledSlugs && step === 'q1' && (
+        <div className="finder-found"><b>{t('We found your enrollment')}</b>
+          <div className="chips">{LEVELS.filter(([s]) => enrolledSlugs.includes(s)).map(([s, n]) => <button key={s} className="btn sm" onClick={() => go(s)}>{n}</button>)}</div></div>
+      )}
+      {step === 'q1' && (
+        <div className="finder-step" key="q1">
+          <span className="mono finder-n">1 / 2</span>
+          <h3>{t('Are you already enrolled in a HACKER KPK training?')}</h3>
+          <div className="finder-opts">
+            <button onClick={() => setStep('q2')}><b>{t('Yes, I am enrolled')}</b><small>{t('I want my training group')}</small></button>
+            <button onClick={() => go('free')}><b>{t('Not yet')}</b><small>{t('I am just exploring')}</small></button>
+            <button onClick={() => go('free')}><b>{t('Free resources only')}</b><small>{t('Learning material and tips')}</small></button>
+          </div>
+        </div>
+      )}
+      {step === 'q2' && (
+        <div className="finder-step" key="q2">
+          <span className="mono finder-n">2 / 2</span>
+          <h3>{t('Which training are you in?')}</h3>
+          <div className="finder-opts">{LEVELS.map(([s, n, tag]) => <button key={s} onClick={() => go(s)}><b>{n}</b><small>{tag}</small></button>)}</div>
+          <button className="link mini" onClick={reset}>{t('Back')}</button>
+        </div>
+      )}
+      {step === 'result' && (
+        <div className="finder-step" key="r">
+          <span className="mono finder-n">{t('YOUR MATCH')}</span>
+          <h3>{lv ? `${t('Join the')} ${lv[1]} ${t('group')}` : t('Join our free channel and group')}</h3>
+          <p className="mini">{lv ? t('This is the private group for your training. Our team adds enrolled students. If you are not added, message us from the Contact page.') : t('These are open to anyone, free. When you enroll later, you will also get your training group.')}</p>
+          <div className="com-grid">
+            {lv && <Card tag={lv[2]} title={`${lv[1]} Group`} desc={`For ${lv[1]} students.`} url={COMMUNITY.levels[lv[0]]} delay="0ms" />}
+            <Card tag="CHANNEL" title="Learning & Resources Channel" desc="Free learning material, tools, tips and announcements." url={COMMUNITY.channel} delay="80ms" />
+            <Card tag="GROUP" title="Open Community Group" desc="Ask questions and meet other learners. Anyone can join." url={COMMUNITY.group} delay="160ms" />
+          </div>
+          <button className="btn ghost sm" onClick={reset}>{t('Start over')}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Community() {
   return (
     <>
-      <PageHead kicker="COMMUNITY" title="Learn together" sub="Free channels and groups for everyone, and private groups for each training." />
-      <section className="block"><div className="container">
-        <h2 className="title" style={{ fontSize: '1.4rem' }}>{t('Open to anyone (free)')}</h2>
-        <div className="com-grid">
-          <Card tag="CHANNEL" title="Learning & Resources Channel" desc="Free learning material, tools, tips and announcements. Follow to stay updated." url={COMMUNITY.channel} delay="0ms" />
-          <Card tag="GROUP" title="Open Community Group" desc="Ask questions, share progress and meet other learners. Anyone can join." url={COMMUNITY.group} delay="90ms" />
-        </div>
-        <h2 className="title" style={{ fontSize: '1.4rem', marginTop: 34 }}>{t('Training groups')}</h2>
-        <p className="mini">{t('After you enroll, our team adds you to the private group of your training. If you are already enrolled, use the link below or message us.')}</p>
-        <div className="com-grid">
-          <Card tag="LEVEL 01" title="HACKER 101 Group" desc="For HACKER 101 students." url={COMMUNITY.levels['hacker-101']} delay="0ms" />
-          <Card tag="LEVEL 02" title="Offensive Hacker Group" desc="For Offensive Hacker students." url={COMMUNITY.levels['offensive-hacker']} delay="90ms" />
-          <Card tag="LEVEL 03" title="Red Team Hacker Group" desc="For Red Team Hacker students." url={COMMUNITY.levels['red-team-hacker']} delay="180ms" />
-        </div>
-      </div></section>
+      <PageHead kicker="COMMUNITY" title="Find your group" sub="Answer one or two quick questions and we show the right WhatsApp group for you." />
+      <section className="block"><div className="container"><Finder /></div></section>
     </>
   );
 }

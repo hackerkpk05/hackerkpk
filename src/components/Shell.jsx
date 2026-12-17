@@ -117,11 +117,32 @@ const MORE = [['/developer', 'Developer'], ['/about', 'About Us'], ['/mission', 
 
 function LangToggle() {
   const { lang, setLang, t } = useLang();
-  const idx = LANGS.findIndex(([c]) => c === lang);
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const f = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const k = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', f); document.addEventListener('keydown', k);
+    return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); };
+  }, [open]);
+  const cur = LANGS.find(([c]) => c === lang) || LANGS[0];
   return (
-    <div className="lang-toggle" role="group" aria-label={t('Language')} style={{ '--idx': idx }} dir="ltr">
-      <i className="lang-pill" aria-hidden="true" />
-      {LANGS.map(([c, short, full]) => <button key={c} type="button" className={lang === c ? 'on' : ''} onClick={() => setLang(c)} aria-pressed={lang === c} title={full} lang={c}>{short}</button>)}
+    <div className="lang-dd" ref={box} dir="ltr">
+      <button type="button" className={'lang-btn' + (open ? ' on' : '')} aria-haspopup="listbox" aria-expanded={open} aria-label={t('Language')} title={t('Language')} onClick={() => setOpen(!open)}>
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+        <span lang={cur[0]}>{cur[1]}</span>
+        <svg className="lang-chev" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open && (
+        <ul className="lang-menu" role="listbox">
+          {LANGS.map(([c, short, full], i) => (
+            <li key={c} role="option" aria-selected={lang === c} style={{ '--d': `${60 + i * 45}ms` }}>
+              <button type="button" lang={c} className={lang === c ? 'on' : ''} onClick={() => { setLang(c); setOpen(false); }}><span>{full}</span>{lang === c && <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>}</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -173,7 +194,6 @@ export function Navbar() {
             {more && <div className="dropdown" role="menu">{MORE.map(([to, label]) => <NavLink key={to} to={to} role="menuitem">{t(label)}</NavLink>)}</div>}
           </div>
           <span className="nav-sep" />
-          <LangToggle />
           {user ? (
             <div className="more" ref={acctBox}>
               <button className="avatar-btn" onClick={() => setAcct(!acct)} aria-label="Account menu" aria-expanded={acct}>
@@ -201,6 +221,8 @@ export function Navbar() {
               <Link to="/register" className="btn sm">{t('Register')}</Link>
             </>
           )}
+          <span className="nav-sep" />
+          <LangToggle />
         </nav>
       </div>
     </header>

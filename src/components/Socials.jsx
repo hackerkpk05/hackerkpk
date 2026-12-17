@@ -11,7 +11,9 @@ function tone(hex) {
 function Icon({ s }) {
   const [bg, fg] = tone(s.hex);
   const style = { '--c': bg, '--f': fg };
-  const inner = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={s.path} /></svg>;
+  const inner = s.glyph
+    ? <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><text x="12" y="17.5" textAnchor="middle" fontSize="17" fontWeight="800" fontFamily="Inter, Arial, sans-serif" fill="currentColor">{s.glyph}</text></svg>
+    : <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={s.path} /></svg>;
   return s.url
     ? <a className="soc" style={style} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name}>{inner}</a>
     : <span className="soc soc-off" style={style} role="img" aria-label={`${s.name} (link coming soon)`} title={`${s.name} · coming soon`} tabIndex={0}>{inner}</span>;
@@ -35,7 +37,7 @@ export default function Socials() {
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </div>
-      {open && <div className="soc-pop">{SOCIALS.slice(VISIBLE_SOCIALS).map((s, i) => <span key={s.key} style={{ '--d': `${i * 28}ms` }}><Icon s={s} /></span>)}</div>}
+      {open && <div className="soc-pop">{SOCIALS.slice(VISIBLE_SOCIALS).map((s, i) => <span key={s.key} style={{ '--d': `${120 + i * 24}ms` }}><Icon s={s} /></span>)}</div>}
     </div>
   );
 }

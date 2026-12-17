@@ -17,14 +17,13 @@ export default function Affiliate() {
   };
   return (
     <>
-      <PageHead kicker="AFFILIATE" title="Bring a friend. Earn 25%." sub="Share your personal code. When someone you invite enrolls in a training, you earn 25% of its price." />
+      <PageHead kicker="AFFILIATE" title="Bring a friend. Earn 25%." sub="Invite friends. Earn 25% of the training price." />
       <section className="block"><div className="container">
-        <div className="aff-steps">
-          {[['1', 'Get your code', 'Create a free account and open Student Portal, Affiliate. Your personal code and link are ready instantly.'],
-            ['2', 'Share it', 'Send your link or code to friends, classmates or your community.'],
-            ['3', 'They enroll', 'Your friend signs up with your link (or adds your code) before their first purchase, then pays for any training.'],
-            ['4', 'You earn 25%', 'Once their payment is verified, 25% of the training price is added to your earnings. Payouts are made by our team.']].map(([n, h, d]) => (
-            <div key={n} className="step tilt"><b>{n}</b><h4>{t(h)}</h4><p>{t(d)}</p></div>
+        <div className="aff-steps simple">
+          {[['1', 'Get your code', 'Free account, then Student Portal, then Affiliate.'],
+            ['2', 'Share your link', 'Your friend signs up with it.'],
+            ['3', 'Earn 25%', 'When their payment is verified.']].map(([n, h, d]) => (
+            <div key={n} className="aff-step"><i>{n}</i><div><h4>{t(h)}</h4><p>{t(d)}</p></div></div>
           ))}
         </div>
         <div className="card flat aff-box">
@@ -43,7 +42,7 @@ export default function Affiliate() {
             <><h3>Start earning</h3><p className="mini">Create a free account to get your personal code.</p><div className="cta"><Link to="/register" className="btn">Create Free Account</Link><Link to="/login" className="btn ghost">Login</Link></div></>
           )}
         </div>
-        <p className="mini aff-fine">Rules: the code must be added before the friend's first purchase. You cannot use your own code. Earnings count only after a payment is verified. Refunded payments may be reversed. HACKER KPK can end the program or change the rate for future referrals.</p>
+        <details className="aff-fine"><summary className="mini">Rules</summary><p className="mini">The code must be added before the friend's first purchase. You cannot use your own code. Earnings count only after a payment is verified. Refunded payments may be reversed. HACKER KPK can end the program or change the rate for future referrals.</p></details>
       </div></section>
     </>
   );
