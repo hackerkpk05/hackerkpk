@@ -673,3 +673,77 @@ html[dir="rtl"] .aff-step:hover { transform: translateX(-4px); }
 
 /* Turnstile */
 .cf-wrap{margin:12px 0;min-height:65px;display:flex;flex-direction:column;align-items:center}
+
+/* ===== KPK hero (affiliate) ===== */
+.kh { --kc: #4dffb2; position: relative; width: 100%; max-width: 520px; margin: 0 auto; transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.kh-grid { position: absolute; inset: -4% -6%; background-image: linear-gradient(rgba(77,255,178,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(77,255,178,.07) 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent 100%); mask-image: radial-gradient(closest-side, #000 40%, transparent 100%); animation: khGrid 14s linear infinite; pointer-events: none; }
+@keyframes khGrid { to { background-position: 34px 34px; } }
+.kh-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kh-outline { fill: none; stroke: var(--kc); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: khDraw 2.8s cubic-bezier(.4,0,.2,1) .1s forwards; }
+@keyframes khDraw { to { stroke-dashoffset: 0; } }
+.kh-d { fill: url(#khFill); stroke: rgba(77,255,178,.45); stroke-width: 1.4; stroke-linejoin: round; opacity: 0; animation: khIn .7s ease forwards; animation-delay: calc(1.4s + var(--i) * 55ms); cursor: pointer; transition: fill .3s, stroke .3s, filter .3s; outline: none; }
+@keyframes khIn { to { opacity: 1; } }
+.kh-d:hover, .kh-d.on { fill: rgba(77,255,178,.42); stroke: #b8ffe0; stroke-width: 2.2; filter: drop-shadow(0 0 10px rgba(77,255,178,.8)); }
+.kh-link { fill: none; stroke: rgba(77,255,178,.55); stroke-width: 2; stroke-dasharray: 6 9; animation: khFlow 1.6s linear infinite, khIn .8s ease 2.6s both; }
+@keyframes khFlow { to { stroke-dashoffset: -30; } }
+.kh-dot { fill: #eafff6; filter: drop-shadow(0 0 6px #4dffb2); }
+.kh-pin { opacity: 0; animation: khIn .6s ease 2.4s forwards; pointer-events: none; }
+.kh-core { fill: #eafff6; stroke: var(--kc); stroke-width: 2.5; }
+.kh-ring { fill: none; stroke: var(--kc); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: khPulse 2.6s ease-out infinite; }
+.kh-pin.on .kh-ring { animation-duration: 1.2s; stroke-width: 3; }
+.kh-pin.on .kh-core { fill: var(--kc); }
+@keyframes khPulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+.kh-lbl { font: 700 22px var(--mono, monospace); fill: #bffbe0; paint-order: stroke; stroke: rgba(6,10,14,.9); stroke-width: 5px; letter-spacing: .02em; opacity: .85; }
+.kh-pin.on .kh-lbl { fill: #fff; opacity: 1; font-size: 25px; }
+.kh-logo { position: absolute; left: -4%; top: -2%; width: 46%; z-index: 4; filter: drop-shadow(0 0 22px rgba(77,255,178,.55)); animation: khFloat 6s ease-in-out infinite; pointer-events: none; }
+.kh-logo img { width: 100%; height: auto; display: block; }
+@keyframes khFloat { 50% { transform: translateY(-8px); } }
+.kh-tag { position: absolute; right: 2%; top: 3%; z-index: 4; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #dfffee; background: rgba(8,14,18,.72); border: 1px solid rgba(77,255,178,.45); backdrop-filter: blur(6px); transition: all .3s; }
+.kh-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--kc); box-shadow: 0 0 10px var(--kc); animation: khBlink 1.2s ease-in-out infinite; }
+@keyframes khBlink { 50% { opacity: .35; } }
+.kh-bust { position: absolute; z-index: 3; left: 36%; bottom: -3%; width: 62%; aspect-ratio: 1; cursor: crosshair; filter: drop-shadow(0 0 26px rgba(77,255,178,.35)); outline: none; touch-action: pan-y; }
+.kh-bust img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kh-bust .b1 { filter: grayscale(.45) contrast(1.06); }
+.kh-bust .b2wrap { position: absolute; inset: 0; -webkit-mask-image: url(/dev-1-cut.png); mask-image: url(/dev-1-cut.png); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.kh-bust .b2 { position: absolute; inset: 0; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) { .kh-outline { animation: none; stroke-dashoffset: 0; } .kh-d, .kh-pin { opacity: 1; animation: none; } .kh-link { animation: none; opacity: 1; } .kh-logo, .kh-grid, .kh-ring, .kh-tag i { animation: none; } .kh { transform: none; } }
+.aff-hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 40px; align-items: center; padding: 34px 0 10px; }
+.aff-hero .badge { margin-bottom: 10px; }
+.aff-hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.08; letter-spacing: -.03em; margin: 8px 0 10px; }
+@media (max-width: 880px) { .aff-hero { grid-template-columns: 1fr; gap: 24px; } .aff-art { order: -1; max-width: 420px; margin: 0 auto; width: 100%; } .kh-lbl { font-size: 26px; } }
+.aff-lower { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 28px; align-items: start; }
+.earn h3 { margin-bottom: 4px; }
+.earn-rows { display: grid; gap: 8px; margin: 14px 0; }
+.earn-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(255,255,255,.03); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .25s, background .25s, transform .25s; }
+.earn-row:hover { transform: translateX(3px); border-color: var(--accent); }
+.earn-row.on { border-color: #4dffb2; background: rgba(77,255,178,.08); }
+.earn-row b { color: #8dffcd; white-space: nowrap; }
+.earn-sl { display: grid; gap: 8px; font-size: .92rem; }
+.earn-sl input { width: 100%; accent-color: #4dffb2; }
+.earn-total { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 4px; flex-wrap: wrap; }
+.earn-total b { font-size: 1.9rem; color: #8dffcd; }
+.code-pick { display: grid; gap: 10px; }
+.code-in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.code-in input { flex: 1 1 200px; text-transform: uppercase; font-family: var(--mono); letter-spacing: .06em; }
+.code-state { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; min-height: 26px; }
+.code-state.ok { color: #8dffcd; } .code-state.no { color: var(--bad); } .code-state.wait { color: var(--muted); }
+.code-state svg { flex: none; }
+.tick { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tickDraw .45s ease forwards; }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+.rank-badge { flex: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.5)); animation: rbFloat 5s ease-in-out infinite; }
+@keyframes rbFloat { 50% { transform: translateY(-4px); } }
+.gs { display: grid; gap: 8px; border-color: rgba(77,255,178,.35); background: linear-gradient(135deg, rgba(77,255,178,.07), transparent 60%); }
+.gs-list { display: grid; gap: 8px; margin-top: 4px; }
+.gs-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(255,255,255,.03); color: inherit; text-decoration: none; transition: transform .25s, border-color .25s; }
+.gs-item:hover { transform: translateX(4px); border-color: #4dffb2; }
+.gs-item i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line2); display: grid; place-items: center; font-style: normal; font-size: .8rem; flex: none; }
+.gs-item.ok i { background: #4dffb2; border-color: #4dffb2; color: #04130c; font-weight: 800; }
+.gs-item.ok span { color: var(--muted); text-decoration: line-through; }
+.gs-item span { flex: 1; }
+.gs-item em { font-style: normal; font-size: .82rem; color: #8dffcd; white-space: nowrap; }
+.rankbox { border-color: rgba(255,255,255,.16); background: radial-gradient(500px 200px at 0% 0%, rgba(77,255,178,.08), transparent 70%), var(--surface); }
+@media (prefers-reduced-motion: reduce) { .rank-badge { animation: none; } }
+/* Social icons: footer link hover (.foot-col a:hover) was forcing the glyph white on a white tile. Keep the glyph contrasting. */
+.soc:hover, .soc:focus-visible, .foot-col .soc:hover, .foot-col .soc:focus-visible { color: var(--f) !important; }
+.soc:hover svg, .soc:focus-visible svg { color: var(--f); }
+.aff-hero { overflow-x: clip; }

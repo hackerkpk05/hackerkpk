@@ -1,0 +1,3 @@
+-- Applied live via the Supabase MCP (migration "affiliate_custom_code").
+-- Adds: _affiliate_code_problem(), check_affiliate_code(), set_my_affiliate_code() (authenticated only).
+-- Rules: 3-20 chars A-Z 0-9 _, reserved names blocked, one owner per code, locked once a friend joined.

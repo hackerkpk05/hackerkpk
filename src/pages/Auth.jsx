@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { sb, friendly } from '../lib/supabase';
 import { isEmail } from '../lib/util';
-import { ErrorBox, Field, Spinner } from '../components/ui';
+import { ErrorBox, Field, Spinner, useToast } from '../components/ui';
 import { useLang } from '../lib/i18n.jsx';
 import Turnstile from '../components/Turnstile.jsx';
 
@@ -52,6 +52,7 @@ function PhoneLogin() {
 export function Login() {
   const { t } = useLang();
   const { user, ready, signIn, resendConfirmation } = useAuth();
+  const toast = useToast();
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const [f, setF] = useState({ email: '', password: '' });
@@ -62,7 +63,7 @@ export function Login() {
     if (!isEmail(f.email) || !f.password) { setErr('Enter your email and password.'); return; }
     if (!cap) { setErr('Please complete the security check.'); return; }
     setBusy(true);
-    try { await signIn(f.email, f.password, cap); nav(safeNext(sp.get('next')), { replace: true }); } catch (x) { setErr(x.message); setCap(''); setN((v) => v + 1); }
+    try { await signIn(f.email, f.password, cap); toast('Welcome back! You are logged in.'); nav(safeNext(sp.get('next')), { replace: true }); } catch (x) { setErr(x.message); setCap(''); setN((v) => v + 1); }
     setBusy(false);
   };
   return (
@@ -187,6 +188,7 @@ export function ResetPassword() {
 
 // OAuth + email-confirmation landing page. supabase-js (PKCE) exchanges the ?code automatically.
 export function AuthCallback() {
+  const toast = useToast();
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const [err, setErr] = useState(sp.get('error_description') || '');
@@ -195,11 +197,11 @@ export function AuthCallback() {
     let n = 0;
     const iv = setInterval(async () => {
       const { data, error } = await sb.auth.getSession();
-      if (data.session) { clearInterval(iv); nav('/portal', { replace: true }); }
+      if (data.session) { clearInterval(iv); toast('Signed in. Welcome to your Student Portal.'); nav('/portal', { replace: true }); }
       else if (error || ++n > 20) { clearInterval(iv); setErr(error ? friendly(error) : 'Sign-in could not be completed. The link may have expired. Please try again.'); }
     }, 300);
     return () => clearInterval(iv);
-  }, [err, nav]);
+  }, [err, nav, toast]);
   return (
     <section className="block"><div className="container"><div className="card flat form-card" style={{ textAlign: 'center' }}>
       {err ? <><div className="alert bad">{err}</div><Link className="btn mt" to="/login">Back to login</Link></> : <Spinner label="Signing you in" />}

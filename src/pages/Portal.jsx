@@ -3,12 +3,14 @@ import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { sb, q, rpc, signedUrl } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { getTrainings } from '../lib/data';
-import { useLoad, rankFor, pkr, date, dateTime, pct, lvl, isUrl, safeName } from '../lib/util';
+import { useLoad, RANKS, rankFor, pkr, date, dateTime, pct, lvl, isUrl, safeName } from '../lib/util';
 import { downloadCertificate } from '../lib/certificate';
 import { Loadable, Progress, LevelTag, Status, Empty, ErrorBox, Field, Modal, useToast, Spinner } from '../components/ui';
 import { TrainingCard } from './Trainings';
 import Learn from './Learn';
 import { IconCert, IconCap } from '../components/Icons';
+import RankBadge from '../components/RankBadge';
+import EarnCalc from '../components/EarnCalc';
 
 // Loads everything the student portal needs in a few queries.
 async function loadPortal(uid) {
@@ -47,6 +49,30 @@ const BADGES = [
   ['cert', 'Certified', (d) => d.certs.some((c) => !c.revoked)],
 ];
 
+function GettingStarted({ data, profile }) {
+  const steps = [
+    ['Enroll in a training', data.enr.some((e) => e.status !== 'revoked'), '/trainings', 'Browse trainings'],
+    ['Complete your profile (name and city)', !!(profile?.full_name && profile?.city), '/portal/settings', 'Open settings'],
+    ['Join the HACKER KPK community', false, '/community', 'Find your group'],
+    ['Choose your affiliate code and earn 25%', false, '/portal/affiliate', 'Get my code'],
+  ];
+  const done = steps.filter((x) => x[1]).length;
+  if (done === steps.length) return null;
+  return (
+    <div className="card gs">
+      <div className="row between"><b>Getting started</b><span className="mini mono">{done}/{steps.length}</span></div>
+      <p className="mini">You are logged in to your Student Portal. Do these steps to get going:</p>
+      <div className="gs-list">
+        {steps.map(([label, ok, to, cta]) => (
+          <Link key={label} to={to} className={'gs-item' + (ok ? ' ok' : '')}>
+            <i aria-hidden="true">{ok ? '✓' : ''}</i><span>{label}</span><em>{ok ? 'Done' : cta + ' →'}</em>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Overview({ data, reload }) {
   const { profile } = useAuth();
   const r = rankFor(profile?.xp || 0);
@@ -59,8 +85,9 @@ function Overview({ data, reload }) {
         <div className="ptitle">Welcome, {profile?.full_name?.split(' ')[0] || 'Hacker'} 👋</div>
         <p className="mini">{active.length ? `Next up: ${Object.values(data.per).find((p) => p.next)?.next || 'all modules done — great work!'}` : 'Enroll in a training to start learning.'}</p>
       </div>
+      <GettingStarted data={data} profile={profile} />
       <div className="card rankbox">
-        <div className="rank-emblem">{r.name.split(' ').map((w) => w[0]).join('')}</div>
+        <RankBadge idx={RANKS.findIndex(([, n]) => n === r.name)} name={r.name} />
         <div style={{ flex: '1 1 220px' }}>
           <div className="kicker">Student rank</div>
           <b style={{ fontSize: '1.2rem' }}>{r.name}</b> <span className="mono mini">· {profile?.xp || 0} XP</span>
@@ -195,6 +222,44 @@ function Projects({ data, reload }) {
   );
 }
 
+function CodePicker({ current, locked, onSaved }) {
+  const toast = useToast();
+  const [v, setV] = useState(current || ''), [st, setSt] = useState({ k: 'idle' }), [busy, setBusy] = useState(false);
+  useEffect(() => { setV(current || ''); }, [current]);
+  useEffect(() => {
+    const c = v.trim().toUpperCase();
+    if (locked || !c || c === current) { setSt({ k: 'idle' }); return undefined; }
+    setSt({ k: 'wait' });
+    let live = true;
+    const id = setTimeout(async () => {
+      try { const r = await rpc('check_affiliate_code', { p_code: c }); if (live) setSt(r.available ? { k: 'ok' } : { k: 'no', msg: r.reason }); }
+      catch (x) { if (live) setSt({ k: 'no', msg: x.message }); }
+    }, 400);
+    return () => { live = false; clearTimeout(id); };
+  }, [v, current, locked]);
+  const save = async () => {
+    setBusy(true);
+    try { const r = await rpc('set_my_affiliate_code', { p_code: v.trim() }); toast('Your affiliate code is now ' + r.code); onSaved(); }
+    catch (x) { setSt({ k: 'no', msg: x.message }); }
+    setBusy(false);
+  };
+  return (
+    <div className="code-pick">
+      <label htmlFor="aff-code" className="mini">Choose your own code (your name works great)</label>
+      <div className="code-in">
+        <input id="aff-code" value={v} maxLength={20} disabled={locked} onChange={(e) => setV(e.target.value.replace(/[^a-zA-Z0-9_]/g, ''))} placeholder="YOURNAME" autoComplete="off" spellCheck="false" />
+        <button className="btn sm" disabled={busy || locked || st.k !== 'ok'} onClick={save}>{busy ? 'Saving…' : 'Save code'}</button>
+      </div>
+      <div className={'code-state ' + (st.k === 'ok' ? 'ok' : st.k === 'no' ? 'no' : 'wait')} aria-live="polite">
+        {st.k === 'ok' && <><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(77,255,178,.18)" /><path className="tick" d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#4dffb2" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>Available. Tap Save code.</>}
+        {st.k === 'no' && <><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(239,68,68,.16)" /><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" /></svg>{st.msg || 'Not available'}</>}
+        {st.k === 'wait' && 'Checking…'}
+        {st.k === 'idle' && (locked ? 'Your code is locked because friends already joined with it.' : '3 to 20 letters, numbers or underscore.')}
+      </div>
+    </div>
+  );
+}
+
 function AffiliatePage() {
   const toast = useToast();
   const st = useLoad(() => rpc('get_my_affiliate'), []);
@@ -202,18 +267,20 @@ function AffiliatePage() {
   return (
     <div className="stack">
       <div className="ptitle">Affiliate</div>
-      <p className="mini">Earn 25% of the training price when a friend you invite enrolls. <Link className="link" to="/affiliate">How it works</Link></p>
+      <p className="mini">Earn <b>25%</b> of the training price when a friend you invite enrolls. <Link className="link" to="/affiliate">How it works</Link></p>
       <Loadable state={st}>{(d) => {
         const link = `${location.origin}/?ref=${d.code}`;
         return (
           <>
             <div className="card flat aff-code"><span className="mini">Your code</span><b className="mono">{d.code}</b><button className="btn sm" onClick={() => copy(d.code)}>Copy code</button></div>
+            <div className="card flat"><CodePicker current={d.code} locked={d.referred > 0} onSaved={st.reload} /></div>
             <div className="card flat"><span className="mini">Your link</span><div className="mono aff-link">{link}</div><button className="btn sm ghost" onClick={() => copy(link)}>Copy link</button></div>
             <div className="stats">
               <div className="card flat"><b>{d.referred}</b><span className="mini">Friends joined</span></div>
               <div className="card flat"><b>{pkr(d.pending_pkr)}</b><span className="mini">Pending payout</span></div>
               <div className="card flat"><b>{pkr(d.paid_pkr)}</b><span className="mini">Paid out</span></div>
             </div>
+            <EarnCalc />
             <p className="mini">A friend must sign up with your link or add your code before their first purchase. Earnings appear after their payment is verified. Payouts are made manually by our team.</p>
           </>
         );
