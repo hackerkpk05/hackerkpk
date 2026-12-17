@@ -113,7 +113,7 @@ export function Preloader() {
 }
 
 /* ---------- Navigation ---------- */
-const MORE = [['/developer', 'Developer'], ['/about', 'About Us'], ['/mission', 'Our Mission'], ['/privacy', 'Privacy Policy'], ['/disclaimer', 'Disclaimer'], ['/contact', 'Contact Us'], ['/verify', 'Verify Certificate']];
+const MORE = [['/developer', 'Developer'], ['/internship', 'Internship'], ['/portfolio', 'Portfolio'], ['/business', 'Business'], ['/jobs', 'Jobs'], ['/about', 'About Us'], ['/mission', 'Our Mission'], ['/privacy', 'Privacy Policy'], ['/disclaimer', 'Disclaimer'], ['/contact', 'Contact Us'], ['/verify', 'Verify Certificate']];
 
 function LangToggle() {
   const { lang, setLang, t } = useLang();
@@ -240,7 +240,7 @@ export function Footer() {
           <p className="foot-about">{t('The hacker training for anyone across Khyber Pakhtunkhwa, and beyond, ready to learn, build real skills, and never let cost hold them back.')}</p>
         </div>
         <div className="foot-col"><b>{t('Learn')}</b><Link to="/trainings">{t('Trainings')}</Link><Link to="/projects">{t('Projects')}</Link><Link to="/portal">{t('Student Portal')}</Link><Link to="/verify">{t('Verify Certificate')}</Link><Link to="/affiliate">{t('Affiliate')}</Link><Link to="/community">{t('Community')}</Link></div>
-        <div className="foot-col"><b>{t('Company')}</b><Link to="/developer">{t('Developer')}</Link><Link to="/about">{t('About Us')}</Link><Link to="/mission">{t('Our Mission')}</Link><Link to="/hackers">{t('Hackers')}</Link><Link to="/contact">{t('Contact Us')}</Link></div>
+        <div className="foot-col"><b>{t('Company')}</b><Link to="/developer">{t('Developer')}</Link><Link to="/internship">{t('Internship')}</Link><Link to="/portfolio">{t('Portfolio')}</Link><Link to="/business">{t('Business')}</Link><Link to="/jobs">{t('Jobs')}</Link><Link to="/about">{t('About Us')}</Link><Link to="/mission">{t('Our Mission')}</Link><Link to="/hackers">{t('Hackers')}</Link><Link to="/contact">{t('Contact Us')}</Link></div>
         <div className="foot-col"><b>{t('Legal')}</b><Link to="/privacy">{t('Privacy Policy')}</Link><Link to="/disclaimer">{t('Disclaimer')}</Link>
           <label className="mini" htmlFor="theme-foot" style={{ marginTop: 10 }}>Background theme</label>
           <select id="theme-foot" className="sm-select" value={mode} onChange={(e) => setMode(e.target.value)}>

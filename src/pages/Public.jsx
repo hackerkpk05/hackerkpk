@@ -1,6 +1,6 @@
 import { useLang } from '../lib/i18n.jsx';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { sb, q, rpc } from '../lib/supabase';
 import { getSettings } from '../lib/data';
 import { useAuth } from '../lib/auth';
@@ -152,7 +152,8 @@ export const Disclaimer = () => (
 
 export function Contact() {
   const { user, profile } = useAuth();
-  const [f, setF] = useState({ name: '', email: '', subject: '', message: '' });
+  const [sp] = useSearchParams();
+  const [f, setF] = useState({ name: '', email: '', subject: (sp.get('subject') || '').slice(0, 140), message: '' });
   const [state, setState] = useState({ busy: false, err: '', ok: false });
   const settings = useLoad(() => getSettings(), []);
   useEffect(() => { if (user) setF((x) => ({ ...x, name: x.name || profile?.full_name || '', email: x.email || user.email })); }, [user, profile]);

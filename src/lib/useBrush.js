@@ -17,7 +17,7 @@ export function useBrush(wrap, top, size = 0.2) {
         const k = (now - t0) / 1000;
         tx = r.width * (0.5 + 0.28 * Math.sin(k * 0.8)); ty = r.height * (0.5 + 0.26 * Math.sin(k * 1.1 + 1));
       }
-      strength += ((active ? 1 : 0.55) - strength) * 0.08;
+      strength += (1 - strength) * 0.08;
       pts[0].x += (tx - pts[0].x) * 0.28; pts[0].y += (ty - pts[0].y) * 0.28;
       for (let i = 1; i < TRAIL; i++) { pts[i].x += (pts[i - 1].x - pts[i].x) * 0.34; pts[i].y += (pts[i - 1].y - pts[i].y) * 0.34; }
       if (pts[0].x < -900) { pts.forEach((p) => { p.x = tx; p.y = ty; }); }

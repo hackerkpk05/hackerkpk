@@ -17,6 +17,9 @@ const KEY = [
   { id: 'bannu', label: 'Bannu', dx: -14, dy: -16 },
   { id: 'dera-ismail-khan', label: 'D.I. Khan', dx: -8, dy: -16 },
 ];
+// Auto tour: district, famous place, district, ... (places come from kpk-map.json and are all inside KPK)
+const TOUR = ['d:peshawar', 'p:khyber-pass', 'd:chitral', 'p:kalash', 'd:swat', 'p:kalam', 'd:mardan', 'p:mingora', 'd:abbottabad', 'p:nathia-gali', 'd:mansehra', 'p:naran',
+  'd:khyber', 'p:balakot', 'd:kohat', 'p:tarbela', 'd:kurram', 'p:besham', 'd:north-waziristan', 'p:miranshah', 'd:bannu', 'p:timergara', 'd:dera-ismail-khan', 'p:wana', 'd:upper-dir', 'p:malam-jabba'];
 const LINKS = ['chitral', 'swat', 'mardan', 'abbottabad', 'kohat', 'bannu', 'dera-ismail-khan'];
 
 export default function KpkHero() {
@@ -33,12 +36,16 @@ export default function KpkHero() {
   // Auto tour through the key places; pauses while the visitor points at a district.
   useEffect(() => {
     if (hover || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const iv = setInterval(() => setAuto((a) => (a + 1) % KEY.length), 2300);
+    const iv = setInterval(() => setAuto((a) => (a + 1) % TOUR.length), 2000);
     return () => clearInterval(iv);
   }, [hover]);
 
-  const activeId = hover || KEY[auto].id;
+  const [kind, curId] = TOUR[auto].split(':');
+  const activeId = hover || (kind === 'd' ? curId : null);     // highlighted district
+  const activePlace = hover ? null : (kind === 'p' ? curId : null);
   const keyMap = Object.fromEntries(KEY.map((k) => [k.id, k]));
+  const places = map?.places || [];
+  const placeName = places.find((x) => x.id === activePlace)?.name;
   const tilt = (e) => {
     const el = stage.current; if (!el) return;
     const r = el.getBoundingClientRect();
@@ -50,6 +57,7 @@ export default function KpkHero() {
   const pesh = byId.peshawar;
   const arc = (a, b) => { const mx = (a.cx + b.cx) / 2, my = (a.cy + b.cy) / 2 - Math.hypot(b.cx - a.cx, b.cy - a.cy) * 0.18; return `M${a.cx} ${a.cy}Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.cx} ${b.cy}`; };
   const act = byId[activeId];
+  const tagText = placeName || (act ? act.name : 'Khyber Pakhtunkhwa');
 
   return (
     <div className="kh" ref={stage} onPointerMove={tilt} onPointerLeave={untilt} style={map ? { aspectRatio: `${map.w} / ${map.h}` } : { aspectRatio: '1000 / 1433' }}>
@@ -79,6 +87,14 @@ export default function KpkHero() {
               ))}
             </g>
           )}
+          <g className="kh-places" aria-hidden="true">
+            {places.map((pl) => { const on = pl.id === activePlace; return (
+              <g key={pl.id} transform={`translate(${pl.x} ${pl.y})`} className={'kh-place' + (on ? ' on' : '')}>
+                <circle className="kh-ring" r="7" /><circle className="kh-pcore" r="4.5" />
+                {on && <text y="-16" textAnchor="middle" className="kh-lbl kh-plbl">{pl.name}</text>}
+              </g>
+            ); })}
+          </g>
           <g className="kh-pins">
             {KEY.map((k) => { const d = byId[k.id]; if (!d) return null; const on = k.id === activeId; return (
               <g key={k.id} transform={`translate(${d.cx} ${d.cy})`} className={'kh-pin' + (on ? ' on' : '') + (k.hub ? ' hub' : '')}>
@@ -91,11 +107,11 @@ export default function KpkHero() {
       )}
       <div className="kh-logo"><img src="/logo.png" alt="HACKER KPK" width="320" height="192" /></div>
       <div className="kh-tag mono" aria-live="polite">
-        <i />{act ? act.name : 'Khyber Pakhtunkhwa'}{keyMap[activeId] && keyMap[activeId].hub ? ' · capital' : ''}
+        <i />{tagText}{!placeName && activeId && keyMap[activeId] && keyMap[activeId].hub ? ' · capital' : ''}
       </div>
       <div className="kh-bust" ref={wrap} tabIndex={0} aria-label="Sayed Mohsin Ali">
         <img className="b1" src="/dev-1-cut.png" alt="Sayed Mohsin Ali" width="600" height="600" />
-        <div className="b2wrap"><img ref={top} className="b2" src="/dev-2.jpg" alt="" width="450" height="450" /></div>
+        <div className="b2wrap"><img ref={top} className="b2" src="/dev-2-aligned.jpg" alt="" width="450" height="450" /></div>
       </div>
     </div>
   );

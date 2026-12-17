@@ -28,7 +28,7 @@ export default function Developer() {
         <div className="dev-photo-wrap">
           <div ref={wrap} className="dev-photo" tabIndex={0} aria-label="Sayed Mohsin Ali">
             <img className="p1" src="/dev-1.jpg" alt="Sayed Mohsin Ali" width="450" height="450" />
-            <img ref={top} className="p2" src="/dev-2.jpg" alt="" width="450" height="450" />
+            <img ref={top} className="p2" src="/dev-2-aligned.jpg" alt="" width="450" height="450" />
             <i className="dev-scan" aria-hidden="true" />
             <i className="dev-cursor" aria-hidden="true" />
           </div>

@@ -1,4 +1,6 @@
 import Developer from './pages/Developer';
+import ProjectsPage from './pages/ProjectsPage';
+import { Jobs, Business, Portfolio, Internship } from './pages/Career';
 import Affiliate from './pages/Affiliate';
 import Community from './pages/Community';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -7,7 +9,7 @@ import { Spinner } from './components/ui.jsx';
 import { useAuth } from './lib/auth.jsx';
 import Home from './pages/Home.jsx';
 import { Trainings, TrainingDetail } from './pages/Trainings.jsx';
-import { ProjectsPublic, Hackers, Verify, About, Mission, Privacy, Disclaimer, Contact, NotFound } from './pages/Public.jsx';
+import { Hackers, Verify, About, Mission, Privacy, Disclaimer, Contact, NotFound } from './pages/Public.jsx';
 import { Login, Register, Forgot, ResetPassword, AuthCallback } from './pages/Auth.jsx';
 import { PaymentReturn, PaymentCancel } from './pages/Payment.jsx';
 import Portal from './pages/Portal.jsx';
@@ -35,7 +37,11 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/trainings" element={<Trainings />} />
           <Route path="/trainings/:slug" element={<TrainingDetail />} />
-          <Route path="/projects" element={<ProjectsPublic />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/internship" element={<Internship />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/business" element={<Business />} />
+          <Route path="/jobs" element={<Jobs />} />
           <Route path="/hackers" element={<Hackers />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/verify/:code" element={<Verify />} />
